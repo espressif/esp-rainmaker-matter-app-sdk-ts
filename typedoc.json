@@ -1,0 +1,12 @@
+{
+  "entryPoints": ["src/**/*.ts"],
+  "exclude": ["src/index.ts", "src/utils/Error.ts"],
+  "out": "docs",
+  "excludePrivate": true,
+  "excludeNotDocumented": false,
+  "name": "ESP RainMaker Matter SDK",
+  "readme": "README.md",
+  "theme": "default",
+  "categorizeByGroup": true,
+  "sort": ["source-order"]
+}

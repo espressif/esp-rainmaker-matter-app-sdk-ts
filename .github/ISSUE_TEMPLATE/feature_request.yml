@@ -1,0 +1,64 @@
+name: Feature Request
+
+description: Suggest an idea for the Matter SDK.
+
+labels:
+  - "Type: Feature Request"
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        * We welcome any ideas or feature requests for the Matter SDK! It's helpful if you can explain exactly why the feature would be useful.
+        * There are usually some outstanding feature requests in the [existing issues list](https://github.com/espressif/esp-rainmaker-matter-app-sdk-ts/issues?q=label%3A%22Type%3A+Feature+Request%22), feel free to add comments to them.
+  - type: dropdown
+    id: feature_area
+    attributes:
+      label: Feature Area
+      description: Which area of the Matter SDK would this feature affect?
+      multiple: false
+      options:
+        - Fabric Management
+        - Device Commissioning
+        - Certificate Management (NoCs)
+        - User Authentication
+        - Node Discovery
+        - Challenge-Response Authentication
+        - API Integration
+        - Documentation
+        - Developer Experience
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem-related
+    attributes:
+      label: "Is your feature request related to a problem?"
+      description: "Please provide a clear and concise description of what the problem is."
+      placeholder: "ex. I'm always frustrated when commissioning Matter devices because..."
+  - type: textarea
+    id: solution
+    attributes:
+      label: "Describe the solution you'd like."
+      description: "Please provide a clear and concise description of what you want to happen."
+      placeholder: "ex. When managing Matter fabrics, I would like to be able to..."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Describe alternatives you've considered."
+      description: "Please provide a clear and concise description of any alternative solutions or features you've considered."
+      placeholder: "ex. I considered using the base RainMaker SDK, but it doesn't support..."
+  - type: textarea
+    id: use_case
+    attributes:
+      label: "Use Case"
+      description: "Describe the specific use case or scenario where this feature would be beneficial."
+      placeholder: "ex. In a smart home application with multiple Matter fabrics..."
+  - type: textarea
+    id: context
+    attributes:
+      label: "Additional context."
+      description: "Please add any other context or relevant details about the feature request here."
+      placeholder: "ex. This would be particularly useful for developers working with..."
