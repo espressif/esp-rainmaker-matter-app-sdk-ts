@@ -1,0 +1,140 @@
+name: Bug Report
+
+description: Report runtime bugs in the Matter SDK.
+
+labels: ["Type: Bug"]
+
+body:
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Answers checklist.
+      description: Before submitting a new issue, please follow the checklist.
+      options:
+        - label: I have read the documentation and the issue is not addressed there.
+          required: true
+        - label: I have updated to the latest version and checked that the issue is present there.
+          required: true
+        - label: I have searched the issue tracker for a similar issue and not found one.
+          required: true
+  - type: input
+    id: sdk_version
+    attributes:
+      label: SDK version.
+      description: On which Matter SDK version does this issue occur?
+      placeholder: ex. v1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform used.
+      multiple: false
+      options:
+        - Web
+        - React Native
+        - Node.js
+    validations:
+      required: true
+  - type: dropdown
+    id: operating_system
+    attributes:
+      label: Operating System used.
+      multiple: false
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Android
+        - iOS
+    validations:
+      required: true
+  - type: input
+    id: node_version
+    attributes:
+      label: Node.js version.
+      description: Which Node.js version are you using?
+      placeholder: ex. 22.x
+    validations:
+      required: true
+  - type: input
+    id: typescript_version
+    attributes:
+      label: TypeScript version.
+      description: Which TypeScript version are you using?
+      placeholder: ex. 5.x
+    validations:
+      required: true
+  - type: dropdown
+    id: matter_feature
+    attributes:
+      label: Matter Feature Area.
+      description: Which Matter feature area is affected?
+      multiple: false
+      options:
+        - Fabric Management
+        - Device Commissioning
+        - Certificate Management (NoCs)
+        - User Authentication
+        - Node Discovery
+        - Challenge-Response Authentication
+        - API Integration
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What is the expected behavior?
+      description: Please provide a clear and concise description of the expected behavior.
+      placeholder: I expected the Matter fabric to...
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What is the actual behavior?
+      description: Please describe actual behavior.
+      placeholder: Instead the Matter SDK...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce.
+      description: "How do you trigger this issue? Please walk us through it step by step."
+      value: |
+        1. Configure the Matter SDK with...
+        2. Create a fabric using...
+        3. Attempt to commission a device...
+        4. Observe the error...
+    validations:
+      required: true
+  - type: textarea
+    id: debug_logs
+    attributes:
+      label: Debug Logs.
+      description: Paste relevant logs, stack traces, or code snippets here.
+      render: plain
+    validations:
+      required: false
+  - type: textarea
+    id: device_info
+    attributes:
+      label: Matter Device Information.
+      description: If applicable, provide information about the Matter device being commissioned.
+      placeholder: |
+        Device Type: Light/Switch/Sensor
+        Vendor ID: 
+        Product ID:
+        Device Category: pure_matter/rainmaker_matter
+    validations:
+      required: false
+  - type: textarea
+    id: more-info
+    attributes:
+      label: More Information.
+      description: Do you have any other relevant details?
+      placeholder: ex. This issue does not occur with pure Matter devices, only RainMaker-enabled devices.
+    validations:
+      required: false

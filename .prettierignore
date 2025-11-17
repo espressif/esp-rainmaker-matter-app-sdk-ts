@@ -1,0 +1,14 @@
+# Node modules
+/node_modules/
+
+# Build artifacts
+/dist/
+
+# Documentation artifacts
+/docs/
+
+# Coverage reports
+/coverage/
+
+# License
+LICENSE

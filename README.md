@@ -1,93 +1,332 @@
-# esp-rainmaker-matter-app-sdk-ts
+# ESP Rainmaker Matter TypeScript SDK
 
+The `@espressif/rainmaker-matter-sdk` package provides a comprehensive SDK for integrating Matter protocol support with the ESP Rainmaker ecosystem. It enables seamless Matter device commissioning, fabric management, and certificate handling for mobile app developers.
 
+## Table of Contents
 
-## Getting started
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+  - [Package Manager](#package-manager)
+  - [Local Installation](#local-installation)
+- [Usage](#usage)
+  - [Basic Configuration](#basic-configuration)
+  - [Creating Matter Fabrics](#creating-matter-fabrics)
+  - [Starting Matter Device Commissioning](#starting-matter-device-commissioning)
+  - [Adding Matter Nodes (Manual Flow)](#adding-matter-nodes-manual-flow)
+  - [Managing User Certificates](#managing-user-certificates)
+  - [Advanced Fabric Management](#advanced-fabric-management)
+  - [Converting Groups to Fabrics](#converting-groups-to-fabrics)
+- [Resources](#resources)
+- [License](#license)
+- [API Documentation](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Overview
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+The `@espressif/rainmaker-matter-sdk` package extends the ESP Rainmaker ecosystem with full Matter protocol support. It provides a unified API for Matter fabric management, device commissioning, and certificate handling, enabling developers to build applications that seamlessly integrate both ESP Rainmaker cloud services and local Matter mesh networks.
 
-## Add your files
+The SDK provides:
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **Matter Fabric Management:** Create and manage Matter fabrics with full certificate authority capabilities
+- **Device Commissioning:** Support for both pure Matter devices and RainMaker-enabled Matter devices
+- **Certificate Management:** Issue and manage Node Operational Certificates (NoCs) and user certificates
+- **Cross-Platform Compatibility:** Works with React Native and other cross-platform frameworks
 
-```
-cd existing_repo
-git remote add origin https://gitlab.espressif.cn:6688/app-frameworks/esp-rainmaker-matter-app-sdk-ts.git
-git branch -M main
-git push -uf origin main
-```
+## Key Features
 
-## Integrate with your tools
+- [x] **Matter Fabric Creation:** Create and configure Matter fabrics with automatic certificate generation
+- [x] **Certificate Management:** Issue NoCs for devices and user certificates for fabric access
+- [x] **Challenge-Response Authentication:** Secure device authentication using cryptographic challenges
+- [x] **Paginated Responses:** Efficient handling of large datasets with built-in pagination support
 
-- [ ] [Set up project integrations](https://gitlab.espressif.cn:6688/app-frameworks/esp-rainmaker-matter-app-sdk-ts/-/settings/integrations)
+## Requirements
 
-## Collaborate with your team
+Before installing the `@espressif/rainmaker-matter-sdk` package, ensure you meet the following prerequisites:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- **Node.js**: Version 22.0.0 or higher is recommended
+- **Package Manager**: Any one from npm, yarn, or pnpm installed
+- **ESP Rainmaker Base SDK**: This package extends the base RainMaker SDK functionality
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+### Package Manager
+
+To install the latest version of the `@espressif/rainmaker-matter-sdk` package from the npm registry, you can use your preferred package manager:
+
+#### Using npm:
+
+```bash
+npm install @espressif/rainmaker-matter-sdk
+```
+
+#### Using Yarn:
+
+```bash
+yarn add @espressif/rainmaker-matter-sdk
+```
+
+#### Using pnpm:
+
+```bash
+pnpm add @espressif/rainmaker-matter-sdk
+```
+
+### Local Installation
+
+To build and install the package locally for development and testing:
+
+1. Clone the repository
+
+2. Check out the appropriate branch:
+
+   ```bash
+   git checkout main
+   ```
+
+3. Ensure you are using Node.js v22.0.0 or higher. If you have `nvm` installed, you can run:
+
+   ```bash
+   nvm use
+   ```
+
+   If you don't have `nvm`, please install Node.js v22.0.0 or a higher version manually.
+
+4. Install the required dependencies using your preferred package manager:
+
+   ```bash
+   npm install
+   # or
+   yarn install
+   ```
+
+5. Build the package:
+
+   ```bash
+   npm run build
+   # or
+   yarn run build
+   ```
+
+6. Create a tarball for testing locally:
+
+   ```bash
+   npm pack
+   # or
+   yarn pack
+   ```
+
+7. Add the tarball to your project:
+
+   ```bash
+   npm install <PATH_TO_PACK_TARBALL_FILE>
+   # or
+   yarn add <PATH_TO_PACK_TARBALL_FILE>
+   ```
+
+After installation, you can import and configure the SDK in your project as shown in the usage examples below.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Basic Configuration
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Begin by configuring the base ESP Rainmaker SDK, authenticating the user, and wiring in your Matter adapter so the SDK can talk to native commissioning modules:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```javascript
+import { ESPRMBase, ESPRMMatterBase } from "@espressif/rainmaker-matter-sdk";
+import { matterAdapter } from "./adapters/ESPMatterAdapter";
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+// Configure the base RainMaker SDK
+ESPRMBase.configure({
+  baseUrl: "https://api.rainmaker.espressif.com",
+  version: "v1",
+});
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+// Wire Matter SDK to the native adapter + vendor ID
+ESPRMMatterBase.configure({
+  matterAdapter,
+  matterVendorId: 0x131b,
+});
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+// Authenticate user via the base SDK
+const authInstance = ESPRMBase.getAuthInstance();
+const user = await authInstance.login("<USERNAME>", "<PASSWORD>");
+```
+
+### Creating Matter Fabrics
+
+Create a new Matter fabric to enable Matter device commissioning:
+
+```javascript
+try {
+  // Create a new Matter fabric
+  const fabric = await user.createFabric({
+    name: "My Smart Home Fabric",
+    description: "Main fabric for smart home devices",
+    type: "home",
+  });
+
+  // Get fabric details including certificates and keys
+  const fabricDetails = await fabric.getFabricDetails();
+} catch (error) {
+  console.error("Failed to create fabric:", error.message);
+}
+```
+
+### Starting Matter Device Commissioning
+
+Start the Matter device commissioning process using the high-level `startCommissioning` method:
+
+```javascript
+try {
+  // Prepare fabric for commissioning (ensures fabric details are loaded)
+  const fabric = await user.prepareFabricForMatterCommissioning(
+    await user.getFabricByName({ name: "My Smart Home Fabric" })
+  );
+
+  // Start commissioning with QR code or onboarding payload
+  const cleanup = await fabric.startCommissioning(
+    "<QR_CODE_OR_ONBOARDING_PAYLOAD>",
+    (progress) => {
+      console.log(`Commissioning: ${progress.description}`);
+      // Handle progress updates (ON_PROGRESS, SUCCESS, FAILED)
+    }
+  );
+
+  // Cleanup event listeners when done
+  // cleanup();
+} catch (error) {
+  console.error("Commissioning failed:", error.message);
+}
+```
+
+### Adding Matter Nodes (Manual Flow)
+
+For advanced use cases, you can manually handle the commissioning flow:
+
+```javascript
+try {
+  // Add a Matter node using a Certificate Signing Request (CSR)
+  const commissioningRequest = await fabric.issueNodeNoC({
+    csr: "<BASE64_ENCODED_CSR_FROM_DEVICE>",
+    tags: ["device_type:light", "room:living_room"],
+    metadata: {
+      deviceName: "Smart Light",
+      manufacturer: "Espressif",
+      location: "Living Room",
+    },
+  });
+
+  // Confirm commissioning for a RainMaker-enabled Matter device
+  const confirmationResult =
+    await commissioningRequest.confirmMatterNodeCommissioning({
+      nodeType: "rainmaker_matter",
+      status: "success",
+      rainmakerNodeId: "<RAINMAKER_NODE_ID>",
+      matterNodeId: "<MATTER_NODE_ID>",
+      challengeResponse: "<SIGNED_CHALLENGE_RESPONSE>",
+      metadata: {
+        firmwareVersion: "1.0.0",
+        deviceCapabilities: ["lighting", "dimming"],
+      },
+    });
+} catch (error) {
+  console.error("Device commissioning failed:", error.message);
+}
+```
+
+### Managing User Certificates
+
+Issue user certificates for Matter fabric access (the CSR is generated automatically via the configured adapter):
+
+```javascript
+try {
+  // Issue a user certificate for fabric access
+  const userCertResponse = await fabric.issueUserNoC();
+
+  const userCert = userCertResponse.certificates?.[0];
+  if (userCert) {
+    const { userNoC, matterUserId, groupId } = userCert;
+  }
+} catch (error) {
+  console.error("Certificate issuance failed:", error.message);
+}
+```
+
+### Advanced Fabric Management
+
+Retrieve fabric information and manage subgroups:
+
+```javascript
+try {
+  // Get all fabrics for the user
+  const fabricsResponse = await user.getGroupsAndFabrics({
+    withFabricDetails: true,
+    withNodeList: true,
+  });
+
+  // Get a specific fabric by name
+  const fabricByName = await user.getFabricByName({
+    name: "My Smart Home Fabric",
+    withNodeList: true,
+    withFabricDetails: true,
+    withMatterNodeList: true,
+  });
+
+  // Get a specific fabric by ID (alternative to getFabricByName)
+  const fabricById = await user.getFabricById({
+    id: "<FABRIC_ID>",
+    withFabricDetails: true,
+    withNodeList: true,
+  });
+
+  // Prepare fabric for commissioning (ensures all details are loaded)
+  const preparedFabric =
+    await user.prepareFabricForMatterCommissioning(fabricByName);
+
+  // Get Matter node mappings
+  const nodeList = await preparedFabric.getRMMatterNodeList();
+} catch (error) {
+  console.error("Fabric management error:", error.message);
+}
+```
+
+### Converting Groups to Fabrics
+
+Convert existing RainMaker groups to Matter fabrics:
+
+```javascript
+try {
+  // Get all groups and fabrics (response separates them into two arrays)
+  const response = await user.getGroupsAndFabrics();
+
+  // response.groups contains regular (non-Matter) groups
+  // response.fabrics contains Matter-enabled fabrics
+
+  // Find a regular group to convert (skip if already a Matter fabric)
+  if (response.groups.length > 0) {
+    const regularGroup = response.groups[0]; // Select any regular group
+
+    // Convert the group to a Matter fabric
+    const matterFabric = await regularGroup.convertToFabric();
+
+    // Now you can use Matter features on this fabric
+    const fabricDetails = await matterFabric.getFabricDetails();
+  } else {
+    console.log("No regular groups available to convert");
+  }
+} catch (error) {
+  console.error("Conversion failed:", error.message);
+}
+```
+
+## Resources
+
+- [Changelog](CHANGELOG.md)
+- [API Documentation](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/)
+- [Matter Protocol Specification](https://csa-iot.org/all-solutions/matter/)
+- [ESP RainMaker Documentation](https://rainmaker.espressif.com/)
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This project is licensed under the Apache 2.0 license - see the [LICENSE](LICENSE) file for details.

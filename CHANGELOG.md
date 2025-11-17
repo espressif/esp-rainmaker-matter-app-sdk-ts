@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.  
+This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
+
+## [v1.0.0]
+
+### Added
+
+This is the **initial release** of `@espressif/rainmaker-matter-sdk`, designed to provide comprehensive Matter protocol support for Mobile applications.
+
+#### Core Features:
+
+- **Matter Fabric Management**:
+  - Create and manage Matter fabrics with certificate generation
+  - Fabric discovery and details retrieval with full certificate authority capabilities
+  - Support for fabric-specific Identity Protection Keys (IPK) and Root CA certificates
+  - Convert regular RainMaker groups to Matter-enabled fabrics
+
+- **Device Commissioning & Node Management**:
+  - Add Matter nodes to fabrics using Certificate Signing Requests (CSR)
+  - Support for both pure Matter devices and RainMaker-enabled Matter devices
+  - Challenge-response authentication for secure device commissioning
+  - Matter node status monitoring and management
+  - RainMaker-Matter node ID mapping and synchronization
+
+- **Certificate Management**:
+  - Issue Node Operational Certificates (NOCs) for Matter devices
+  - Generate user certificates for fabric access control
+  - Batch certificate issuance for multiple fabrics
+  - Support for certificate metadata and tagging
+
+- **Advanced Fabric Operations**:
+  - Retrieve fabric lists with optional node details and Matter node mappings
+  - Paginated responses for efficient handling of large datasets
+  - Fabric search by ID and name with additional parameter support
+
+- **Cross-Platform Compatibility**:
+  - Designed to work with **React Native** and other cross-platform frameworks
+  - TypeScript support with comprehensive type definitions
+  - ESM and CommonJS module support for maximum compatibility
+
+This release establishes the foundation for Matter protocol integration within the ESP RainMaker ecosystem, enabling developers to build applications that seamlessly bridge cloud-based RainMaker services with local Matter mesh networks while maintaining **scalability**, **security**, and **cross-platform compatibility**.
