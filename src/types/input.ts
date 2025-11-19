@@ -68,6 +68,8 @@ interface ESPRMConfirmRequestEventData {
     deviceId: string;
     /** Request ID from the commissioning process */
     requestId: string;
+    /** Optional metadata from native platform  */
+    metadata?: Record<string, any>;
   };
 }
 
