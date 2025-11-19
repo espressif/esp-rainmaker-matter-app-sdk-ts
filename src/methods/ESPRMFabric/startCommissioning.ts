@@ -171,6 +171,7 @@ async function handleConfirmRequest(
       challenge,
       deviceId,
       requestId,
+      metadata,
     } = data.requestData;
 
     // Confirm the node with backend using standardized data
@@ -181,6 +182,7 @@ async function handleConfirmRequest(
       matterNodeId,
       challengeResponse,
       challenge: challenge ?? challengeResponse,
+      ...(metadata !== undefined && { metadata }),
     });
 
     onProgress({
