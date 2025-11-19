@@ -3,7 +3,18 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v1.0.1]
+
+> Supports [@espressif/rainmaker-base-sdk v2.0.5](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/2.0.5)
+
+### Added
+
+- **Metadata Support in Commissioning Confirmation**:
+  - Metadata is now included in `ESPRMConfirmRequestEventData` interface to support device-specific information.
+
 ## [v1.0.0]
+
+> Supports [@espressif/rainmaker-base-sdk v2.0.5](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/2.0.5)
 
 ### Added
 
