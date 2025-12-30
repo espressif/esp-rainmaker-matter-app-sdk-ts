@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v1.0.2]
+
+> Supports [@espressif/rainmaker-base-sdk v2.0.5](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/2.0.5)
+
+### Changed
+
+- **Improved Error Handling**:
+  - Simplified commissioning errors by removing redundant types and using a unified error-handling approach.
+
+- **Improved Device Data Processing**:
+  - Enhanced device data parsing with fallback support and more reliable identification of RainMaker-enabled and pure Matter devices.
+
 ## [v1.0.1]
 
 > Supports [@espressif/rainmaker-base-sdk v2.0.5](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/2.0.5)

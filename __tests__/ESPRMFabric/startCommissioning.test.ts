@@ -340,7 +340,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       });
     }, 30000);
 
-    test("should throw error when CSR is missing in NOC_REQUEST", async () => {
+    test("should send failure response when NOC request fails", async () => {
       const testFabric = await createTestFabric();
 
       let capturedEventHandler: any;
@@ -352,23 +352,43 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
             capturedEventHandler = eventHandler;
             return Promise.resolve(jest.fn());
           }),
-        postMessage: jest.fn(),
+        postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
       ESPRMMatterBase.setMatterAdapter(mockAdapter);
+
+      // Mock API to fail for NOC issuance
+      ESPRMAPIManager.authorizeRequest = jest
+        .fn()
+        .mockRejectedValue({
+          description: "Invalid csr type",
+          errorCode: 108107,
+          status: "failure",
+        });
 
       const onProgress = jest.fn();
 
       await testFabric.startCommissioning(mockQRCode, onProgress);
 
-      // Simulate NOC_REQUEST without CSR - should throw error
+      // Simulate NOC_REQUEST that will fail
       await expect(
         capturedEventHandler("NODE_NOC_REQUEST", {
           requestData: {
+            csr: mockCSR,
             deviceId: mockDeviceId,
           },
         })
-      ).rejects.toThrow(matterValidationErrorMessages.MISSING_CSR);
+      ).rejects.toBeDefined();
+
+      // Verify failure response was sent via postMessage
+      expect(mockAdapter.postMessage).toHaveBeenCalledWith({
+        type: "ISSUE_NODE_NOC_RESPONSE",
+        data: expect.objectContaining({
+          status: "failed",
+          deviceId: mockDeviceId,
+          errorMessage: expect.any(String),
+        }),
+      });
     }, 30000);
 
     test("should use fabric details when available during NOC_REQUEST", async () => {
@@ -550,6 +570,11 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
 
       ESPRMMatterBase.setMatterAdapter(mockAdapter);
 
+      // Mock API to fail - simulates request not found
+      ESPRMAPIManager.authorizeRequest = jest
+        .fn()
+        .mockRejectedValue(new Error("Request id does not exist"));
+
       const onProgress = jest.fn();
 
       await testFabric.startCommissioning(mockQRCode, onProgress);
@@ -571,7 +596,8 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         type: "COMMISSIONING_CONFIRMATION_RESPONSE",
         data: expect.objectContaining({
           status: "failed",
-          isRainmakerNode: false,
+          isRainmakerNode: true,
+          errorMessage: expect.stringContaining("Request id does not exist"),
         }),
       });
     }, 30000);
@@ -652,7 +678,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         data: expect.objectContaining({
           status: "failed",
           errorMessage: expect.stringContaining("Confirmation failed"),
-          isRainmakerNode: false,
+          isRainmakerNode: true,
         }),
       });
     }, 45000);
