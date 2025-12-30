@@ -101,6 +101,8 @@ const MatterCSRTypes = {
  * @enum {string}
  */
 const MatterStatusTypes = {
+  /** Status indicating pending operation. */
+  PENDING: "pending",
   /** Status indicating successful operation. */
   SUCCESS: "success",
   /** Status indicating failed operation. */
@@ -170,6 +172,12 @@ const ESPCommissioningProgressMessages = {
   CONFIRMING_NODE: "Confirming node with backend",
   /** Message indicating the node is confirmed successfully. */
   NODE_CONFIRMED: "Node confirmed successfully",
+  /** Description for commissioning request in progress. */
+  COMMISSIONING_IN_PROGRESS: "Matter node commissioning in progress",
+  /** Error message for NOC request failure. */
+  NOC_REQUEST_FAILED: "NOC request failed.",
+  /** Error message for node confirmation failure. */
+  NODE_CONFIRMATION_FAILED: "Matter node confirmation failed.",
 } as const;
 
 export {
