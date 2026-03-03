@@ -6,6 +6,7 @@ The `@espressif/rainmaker-matter-sdk` package provides a comprehensive SDK for i
 
 - [Overview](#overview)
 - [Key Features](#key-features)
+- [Integration with Base SDK](#integration-with-base-sdk)
 - [Requirements](#requirements)
 - [Installation](#installation)
   - [Package Manager](#package-manager)
@@ -39,6 +40,10 @@ The SDK provides:
 - [x] **Certificate Management:** Issue NoCs for devices and user certificates for fabric access
 - [x] **Challenge-Response Authentication:** Secure device authentication using cryptographic challenges
 - [x] **Paginated Responses:** Efficient handling of large datasets with built-in pagination support
+
+## Integration with Base SDK
+
+Matter local discovery uses the unified local discovery adapter from the base SDK. The base SDK's `localDiscoveryAdapter` supports discovering multiple service types concurrently, including `_matter._tcp` for Matter devices.
 
 ## Requirements
 

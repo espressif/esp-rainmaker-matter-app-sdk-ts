@@ -27,28 +27,20 @@ declare module "@espressif/rainmaker-base-sdk/ESPRMUser" {
 ESPRMUser.prototype.prepareFabricForMatterCommissioning = async function (
   item: ESPRMGroup | ESPRMFabric
 ): Promise<ESPRMFabric> {
-  try {
-    let preparedFabric: ESPRMFabric;
+  let preparedFabric: ESPRMFabric;
 
-    if ("fabricDetails" in item) {
-      // This checks if fabricDetails is present in the item
-      // which means the item is already a fabric and doesn't need to be converted
-      preparedFabric = item as ESPRMFabric;
-    } else if (item instanceof ESPRMGroup) {
-      // If fabricDetails is not present, the item is a group and needs to be converted to a fabric
-      preparedFabric = await item.convertToFabric();
-    } else {
-      throw new ESPRMMatterCommissioningError(
-        MatterCommissioningErrorCodes.FABRIC_PREPARATION_FAILED
-      );
-    }
-
-    const fabricDetails = await preparedFabric.getFabricDetails();
-
-    preparedFabric.fabricDetails = fabricDetails;
-
-    return preparedFabric;
-  } catch (error) {
-    throw error;
+  if ("fabricDetails" in item) {
+    preparedFabric = item as ESPRMFabric;
+  } else if (item instanceof ESPRMGroup) {
+    preparedFabric = await item.convertToFabric();
+  } else {
+    throw new ESPRMMatterCommissioningError(
+      MatterCommissioningErrorCodes.FABRIC_PREPARATION_FAILED
+    );
   }
+
+  const fabricDetails = await preparedFabric.getFabricDetails();
+  preparedFabric.fabricDetails = fabricDetails;
+
+  return preparedFabric;
 };

@@ -6,9 +6,16 @@
 
 export * from "@espressif/rainmaker-base-sdk";
 
+// import "./ESPRMMatterNode";
+
+export { ESPRMMatterBase } from "./ESPRMMatterBase";
+// export { ESPRMMatterNode } from "./ESPRMMatterNode";
+
 // Exports interfaces, enums, and classes with augmented methods
 export * from "./types";
-// Export the extended Matter base class
-export { ESPRMMatterBase } from "./ESPRMMatterBase";
+// Export Matter transport interfaces (adapters)
+export * from "./services/ESPMatterTransport";
+// Export Matter subscription channel and related types
+export * from "./services/ESPMatterSubscriptionChannel";
 // Exports constants, validators, and error classes
 export * from "./utils/export";

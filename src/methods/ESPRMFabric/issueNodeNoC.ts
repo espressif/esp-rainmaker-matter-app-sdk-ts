@@ -70,44 +70,38 @@ ESPRMFabric.prototype.issueNodeNoC = async function (
     },
   };
 
-  try {
-    const response = await ESPRMAPIManager.authorizeRequest(requestConfig);
+  const response = await ESPRMAPIManager.authorizeRequest(requestConfig);
 
-    const adapter = ESPRMMatterBase.ESPMatterAdapter;
-    if (!adapter) {
-      throw new ESPRMMatterValidationError(
-        MatterValidationErrorCodes.MISSING_MATTER_ADAPTER
-      );
-    }
-
-    let fabricDetails = this.fabricDetails;
-    if (!fabricDetails || !fabricDetails.rootCa) {
-      fabricDetails = await this.getFabricDetails();
-    }
-    // Send the node NoC response to the native platform
-    const nodeNoCResponse = createNodeNoCResponse(
-      response,
-      request,
-      fabricDetails
+  const adapter = ESPRMMatterBase.ESPMatterAdapter;
+  if (!adapter) {
+    throw new ESPRMMatterValidationError(
+      MatterValidationErrorCodes.MISSING_MATTER_ADAPTER
     );
-    await adapter.postMessage({
-      type: MatterPostMessageTypes.ISSUE_NODE_NOC_RESPONSE,
-      data: nodeNoCResponse,
-    });
-
-    // Create and return ESPRMMatterCommissioningRequest instance
-    const commissioningRequest = new ESPRMMatterCommissioningRequest({
-      requestId: response.request_id,
-      groupId: this.id,
-      status: response.status,
-      description: response.description,
-      certificates: response.certificates,
-    });
-
-    return commissioningRequest;
-  } catch (error) {
-    throw error;
   }
+
+  let fabricDetails = this.fabricDetails;
+  if (!fabricDetails || !fabricDetails.rootCa) {
+    fabricDetails = await this.getFabricDetails();
+  }
+  const nodeNoCResponse = createNodeNoCResponse(
+    response,
+    request,
+    fabricDetails
+  );
+  await adapter.postMessage({
+    type: MatterPostMessageTypes.ISSUE_NODE_NOC_RESPONSE,
+    data: nodeNoCResponse,
+  });
+
+  const commissioningRequest = new ESPRMMatterCommissioningRequest({
+    requestId: response.request_id,
+    groupId: this.id,
+    status: response.status,
+    description: response.description,
+    certificates: response.certificates,
+  });
+
+  return commissioningRequest;
 };
 
 /**

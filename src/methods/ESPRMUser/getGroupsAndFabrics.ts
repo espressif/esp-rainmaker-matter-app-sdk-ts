@@ -27,7 +27,7 @@ declare module "@espressif/rainmaker-base-sdk/ESPRMUser" {
      * Retrieves all groups and Fabric associated with the authenticated user.
      * Returns a paginated response containing both regular groups and Fabric.
      *
-     * @param request - Optional request parameters to customize the response
+     * @param request - Optional request parameters to customise the response
      * @returns A promise that resolves to a paginated response containing groups and Fabric
      * @throws ESPValidationError if the user is not authenticated or API request fails
      */
@@ -112,6 +112,7 @@ function createRequestData(
   return {
     ...(request?.withNodeList && { node_list: true }),
     ...(request?.withFabricDetails && { fabric_details: true }),
+    ...(request?.isMatter && { is_matter: true }),
     ...(request?.resultCount && { num_records: request.resultCount }),
     ...(nextIdParam && { start_id: nextIdParam }),
   };

@@ -5,6 +5,7 @@
  */
 
 export * from "./matter";
+export * from "./matterNode";
 export * from "./input";
 export * from "./output";
 
