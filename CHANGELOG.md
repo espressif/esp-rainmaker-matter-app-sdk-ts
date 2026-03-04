@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v1.1.0]
+ 
+> Supports [@espressif/rainmaker-base-sdk v2.2.2](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/2.2.2)
+ 
+### Added
+ 
+- **Matter Subscription Channel**:
+ 
+  - Introduced real-time Matter attribute subscriptions.
+  - Added a platform-agnostic adapter interface for flexible Matter SDK integrations.
+  - Automatically maps Matter cluster updates (e.g., power, brightness, colour attributes) into RainMaker compatible parameters.
+ 
+- **Matter Device Types & Fabric APIs**:
+ 
+  - Added support for standardized Matter device types based on official specifications.
+  - Introduced fabric-level APIs to retrieve and manage Matter nodes.
+  - Unified Matter device metadata into a consistent and canonical structure.
+  - Cleanly separated external API response models from internal SDK models for better maintainability.
+ 
+- **Type Safety & Code Cleanup**:
+ 
+  - Improved commissioning validation and removed unsafe type handling.
+  - Simplified discovery and transport management by removing unnecessary stateful components.
+  - Fixed adapter interface inconsistencies and aligned documentation.
+
 ## [v1.0.2]
 
 > Supports [@espressif/rainmaker-base-sdk v2.0.5](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/2.0.5)

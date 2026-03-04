@@ -11,16 +11,15 @@ import {
   ESPRMMatterValidationError,
   ESPRMMatterCommissioningError,
   ESPRMMatterFabricError,
+  // ESPRMMatterNode,
 } from "../src";
 
 describe("[Unit Test]: SDK Exports", () => {
   test("should export all required classes and interfaces", () => {
-    // Test that all main classes are exported
     expect(ESPRMFabric).toBeDefined();
     expect(ESPRMMatterCommissioningRequest).toBeDefined();
+    // expect(ESPRMMatterNode).toBeDefined();
     expect(ESPRMMatterBase).toBeDefined();
-
-    // Test that error classes are exported
     expect(ESPRMMatterValidationError).toBeDefined();
     expect(ESPRMMatterCommissioningError).toBeDefined();
     expect(ESPRMMatterFabricError).toBeDefined();
@@ -51,7 +50,7 @@ describe("[Unit Test]: SDK Exports", () => {
   test("should have ESPRMMatterBase with static properties", () => {
     expect("matterVendorId" in ESPRMMatterBase).toBe(true);
     expect(typeof ESPRMMatterBase.configure).toBe("function");
-    expect(typeof ESPRMMatterBase.setMatterAdapter).toBe("function");
+    expect("ESPMatterAdapter" in ESPRMMatterBase).toBe(true);
   });
 
   test("should allow configuring matter vendor ID", () => {

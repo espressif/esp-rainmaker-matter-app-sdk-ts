@@ -121,7 +121,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
   afterEach(async () => {
     // Restore original methods
     ESPRMAPIManager.authorizeRequest = originalAuthorizeRequest;
-    ESPRMMatterBase.setMatterAdapter(originalAdapter);
+    ESPRMMatterBase.ESPMatterAdapter = (originalAdapter);
 
     // Cleanup test resources after each test
     await cleanupAllResources();
@@ -146,7 +146,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API response
       ESPRMAPIManager.authorizeRequest = jest
@@ -194,7 +194,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to capture request
       let capturedRequest: any;
@@ -227,7 +227,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to capture request
       let capturedRequest: any;
@@ -263,7 +263,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API response with multiple certificates
       const multiCertResponse = {
@@ -306,7 +306,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API response without certificates
       const noCertResponse = {
@@ -374,7 +374,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       await expect(testFabric.issueUserNoC()).rejects.toThrow(
         "CSR generation failed"
@@ -393,7 +393,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       await expect(testFabric.issueUserNoC()).rejects.toThrow(
         "ESPRMMatterValidationError: CSR (Certificate Signing Request) is required and cannot be empty."
@@ -412,7 +412,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       await expect(testFabric.issueUserNoC()).rejects.toThrow(
         "ESPRMMatterValidationError: CSR (Certificate Signing Request) is required and cannot be empty."
@@ -430,7 +430,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to fail
       ESPRMAPIManager.authorizeRequest = jest
@@ -453,7 +453,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API timeout
       ESPRMAPIManager.authorizeRequest = jest
@@ -479,7 +479,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       ESPRMAPIManager.authorizeRequest = jest
         .fn()
@@ -507,7 +507,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       ESPRMAPIManager.authorizeRequest = jest
         .fn()
@@ -533,7 +533,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       await expect(testFabric.issueUserNoC()).rejects.toThrow(
         "ESPRMMatterValidationError"
@@ -553,7 +553,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to capture request
       let capturedRequest: any;
@@ -581,7 +581,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to capture request
       let capturedRequest: any;
@@ -609,7 +609,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to capture request
       let capturedRequest: any;
@@ -655,7 +655,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       ESPRMAPIManager.authorizeRequest = jest
         .fn()
@@ -680,7 +680,7 @@ describe("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       ESPRMAPIManager.authorizeRequest = jest
         .fn()

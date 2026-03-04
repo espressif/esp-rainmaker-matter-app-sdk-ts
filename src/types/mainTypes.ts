@@ -7,7 +7,8 @@
 import { ESPRMUser, ESPRMGroup } from "@espressif/rainmaker-base-sdk";
 import { ESPRMFabric } from "../ESPRMFabric";
 import { ESPRMMatterCommissioningRequest } from "../ESPRMMatterCommissioningRequest";
+import { ESPRMMatterNode } from "../ESPRMMatterNode";
 
 import "../methods/export";
 
-export { ESPRMUser, ESPRMGroup, ESPRMFabric, ESPRMMatterCommissioningRequest };
+export { ESPRMUser, ESPRMGroup, ESPRMFabric, ESPRMMatterCommissioningRequest, ESPRMMatterNode };

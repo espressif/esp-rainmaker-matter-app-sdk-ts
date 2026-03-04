@@ -13,8 +13,7 @@ import { matterValidationErrorMessages } from "./errorMessages";
  *
  * This class is used to handle errors related to invalid or missing parameters
  * in Matter operations such as commissioning, fabric management, and certificate
- * handling. It extends `ESPBaseError` to provide a structured error-handling
- * mechanism specifically for Matter validation scenarios.
+ * handling.
  *
  * @extends ESPBaseError
  */

@@ -32,7 +32,7 @@ declare module "@espressif/rainmaker-base-sdk/ESPRMUser" {
      * This method fetches a specific Matter fabric with all its details including fabric information,
      * node lists, and other associated data based on the provided request parameters.
      *
-     * @param getFabricByNameRequestParams - Required parameters to identify and customize the Fabric retrieval
+     * @param getFabricByNameRequestParams - Required parameters to identify and customise the Fabric retrieval
      * @param getFabricByNameRequestParams.name - The name of the Matter fabric to retrieve (required)
      * @param getFabricByNameRequestParams.withNodeList - Whether to include node lists in the response (default: false)
      * @param getFabricByNameRequestParams.withSubGroups - Whether to include subgroups in the response (default: false)

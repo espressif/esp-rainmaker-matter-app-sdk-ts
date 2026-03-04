@@ -25,7 +25,7 @@ import {
 /**
  * Starts Matter device commissioning.
  *
- * Platform behavior:
+ * Platform behaviour:
  * - Android: HeadlessJS tasks handle API calls; SDK provides progress updates only
  * - iOS: SDK makes API calls directly (issueNodeNoC, confirmMatterNodeCommissioning)
  */
@@ -81,7 +81,17 @@ ESPRMFabric.prototype.startCommissioning = async function (
         });
 
         const nocData = data as ESPRMNoCRequestEventData;
-        const requestData = nocData.requestData || (nocData as any);
+        
+        // Handle both normalized and legacy data formats
+        // Some adapters may pass requestData directly, others may nest it
+        const requestData = nocData.requestData || nocData;
+        
+        // Validate required fields
+        if (!requestData.csr || !requestData.deviceId) {
+          throw new ESPRMMatterValidationError(
+            MatterValidationErrorCodes.MISSING_CSR
+          );
+        }
 
         try {
           await fabric.issueNodeNoC({
@@ -89,9 +99,10 @@ ESPRMFabric.prototype.startCommissioning = async function (
             deviceId: requestData.deviceId,
           });
         } catch (error) {
+          const errorObj = error as Error & { description?: string };
           const description =
-            (error as any)?.description ||
-            (error as any)?.message ||
+            errorObj.description ||
+            errorObj.message ||
             ESPCommissioningProgressMessages.NOC_REQUEST_FAILED;
 
           await adapter.postMessage({
@@ -116,7 +127,24 @@ ESPRMFabric.prototype.startCommissioning = async function (
         });
 
         const confirmData = data as ESPRMConfirmRequestEventData;
-        const requestData = confirmData.requestData || (confirmData as any);
+        
+        // Handle both normalized and legacy data formats
+        // Some adapters may pass requestData directly, others may nest it
+        const requestData = confirmData.requestData || confirmData;
+        
+        // Validate required fields
+        if (!requestData.requestId) {
+          throw new ESPRMMatterValidationError(
+            MatterValidationErrorCodes.MISSING_REQUEST_ID
+          );
+        }
+        
+        if (!requestData.matterNodeId) {
+          throw new ESPRMMatterValidationError(
+            MatterValidationErrorCodes.MISSING_MATTER_NODE_ID
+          );
+        }
+        
         const isRainmakerNode = !!requestData.rainmakerNodeId?.trim();
 
         try {
@@ -136,6 +164,7 @@ ESPRMFabric.prototype.startCommissioning = async function (
             rainmakerNodeId: requestData.rainmakerNodeId || "",
             matterNodeId: requestData.matterNodeId || "",
             challengeResponse: requestData.challengeResponse || "",
+            // Fallback: use challengeResponse if challenge is not provided
             challenge:
               requestData.challenge || requestData.challengeResponse || "",
             ...(requestData.metadata && { metadata: requestData.metadata }),
@@ -159,27 +188,25 @@ ESPRMFabric.prototype.startCommissioning = async function (
             },
           });
         } catch (error) {
+          const errorObj = error as Error & { description?: string };
           const description =
-            (error as any)?.description ||
-            (error as any)?.message ||
+            errorObj.description ||
+            errorObj.message ||
             ESPCommissioningProgressMessages.NODE_CONFIRMATION_FAILED;
-          if (adapter) {
-            await adapter.postMessage({
-              type: MatterPostMessageTypes.COMMISSIONING_CONFIRMATION_RESPONSE,
-              data: {
-                status: MatterStatusTypes.FAILED,
-                description,
-                isRainmakerNode,
-                rainmakerNodeId: requestData.rainmakerNodeId || "",
-                matterNodeId: requestData.matterNodeId || "",
-                requestId: requestData.requestId || "",
-                deviceId: requestData.deviceId || "",
-                errorMessage: description,
-              },
-            });
-          } else {
-            throw error;
-          }
+          
+          await adapter.postMessage({
+            type: MatterPostMessageTypes.COMMISSIONING_CONFIRMATION_RESPONSE,
+            data: {
+              status: MatterStatusTypes.FAILED,
+              description,
+              isRainmakerNode,
+              rainmakerNodeId: requestData.rainmakerNodeId || "",
+              matterNodeId: requestData.matterNodeId || "",
+              requestId: requestData.requestId || "",
+              deviceId: requestData.deviceId || "",
+              errorMessage: description,
+            },
+          });
         }
         break;
       }
