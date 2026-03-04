@@ -7,7 +7,7 @@
 // Re-export constants
 export * from "./constants";
 
-// Re-export Matter error classes
+// Re-export error classes
 export { ESPRMMatterValidationError } from "./error/ESPRMMatterValidationError";
 export { ESPRMMatterCommissioningError } from "./error/ESPRMMatterCommissioningError";
 export { ESPRMMatterFabricError } from "./error/ESPRMMatterFabricError";

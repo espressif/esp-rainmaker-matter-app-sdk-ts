@@ -10,7 +10,9 @@ import {
   ESPRMBaseConfig,
 } from "@espressif/rainmaker-base-sdk";
 import { MatterStatusTypes, MatterNodeTypes } from "../utils/constants";
-import { ESPRMFabric } from "./mainTypes";
+import { ESPRMFabric } from "../ESPRMFabric";
+import { ESPMatterControlAdapterInterface } from "../services/ESPMatterTransport/ESPMatterControlAdapterInterface";
+import { ESPMatterAdapter as ESPMatterSubscriptionAdapter } from "../services/ESPMatterSubscriptionChannel";
 
 /**
  * Interface for CSR generation result from native platform.
@@ -224,6 +226,12 @@ interface ESPRMGetGroupsAndFabricsRequest {
   withFabricDetails?: boolean;
 
   /**
+   * If true, filters the response to include only Matter-enabled groups (fabrics).
+   * Required when using withFabricDetails in a list call (without group ID).
+   */
+  isMatter?: boolean;
+
+  /**
    * Number of results to return per page for pagination.
    * Used to control the size of the response and enable paginated data retrieval.
    */
@@ -233,7 +241,7 @@ interface ESPRMGetGroupsAndFabricsRequest {
 /**
  * Interface for the request parameters of getFabricById method.
  * This interface defines the parameters required to retrieve a specific Matter fabric
- * by its unique identifier, with optional flags to customize the response content.
+ * by its unique identifier, with optional flags to customise the response content.
  */
 interface ESPRMGetFabricByIdRequestParams {
   /**
@@ -282,7 +290,7 @@ interface ESPRMGetFabricByIdRequestParams {
 /**
  * Interface for the request parameters of getFabricByName method.
  * This interface defines the parameters required to retrieve a specific Matter fabric
- * by its group name, with optional flags to customize the response content.
+ * by its group name, with optional flags to customise the response content.
  */
 interface ESPRMGetFabricByNameRequestParams {
   /**
@@ -489,6 +497,36 @@ interface ESPRMMatterBaseConfig extends ESPRMBaseConfig {
    * implementation in the application layer.
    */
   matterAdapter?: ESPMatterAdapterInterface;
+
+  /**
+   * Matter control adapter for handling Matter cluster commands.
+   * This adapter is used for local Matter control operations (OnOff, LevelControl, etc.).
+   * Optional - if not provided, local Matter control will not be available.
+   */
+  matterControlAdapter?: ESPMatterControlAdapterInterface;
+
+  /**
+   * Matter subscription adapter for handling Matter attribute subscriptions.
+   * This adapter is used for receiving real-time device updates via Matter protocol.
+   * Optional - if not provided, Matter subscription channel will not be available.
+   * 
+   * When provided, enables the Matter subscription channel for low-latency local updates.
+   * The subscription channel can be registered with the subscription manager to receive
+   * device parameter updates directly from Matter devices on the local network.
+   * 
+   * @example
+   * ```typescript
+   * ESPRMMatterBase.configure({
+   *   // ... other config
+   *   matterSubscriptionAdapter: myMatterSubscriptionAdapter
+   * });
+   * 
+   * // Initialize Matter subscription channel
+   * await ESPRMMatterBase.initializeMatterSubscription();
+   * ```
+   */
+  matterSubscriptionAdapter?: ESPMatterSubscriptionAdapter;
+
   /**
    * Matter vendor ID for device commissioning.
    * This ID is required and must be provided during SDK configuration.

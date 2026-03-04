@@ -124,16 +124,12 @@ export async function confirmPureMatterNode(
     },
   };
 
-  try {
-    const response = await ESPRMAPIManager.authorizeRequest(requestConfig);
+  const response = await ESPRMAPIManager.authorizeRequest(requestConfig);
 
-    return {
-      status: response.status,
-      description: response.description,
-    };
-  } catch (error) {
-    throw error;
-  }
+  return {
+    status: response.status,
+    description: response.description,
+  };
 }
 
 /**
@@ -183,23 +179,18 @@ export async function performRainMakerChallengeAuth(
     },
   };
 
-  try {
-    const response = await ESPRMAPIManager.authorizeRequest(requestConfig);
+  const response = await ESPRMAPIManager.authorizeRequest(requestConfig);
 
-    // Transform response to challenge auth result
-    const authResult: ESPRMChallengeAuthResult = {
-      status: response.status,
-      description: response.description,
-      isRainmakerNode: response.is_rainmaker_node || false,
-      rainmakerNodeId: request.rainmakerNodeId,
-      matterNodeId: request.matterNodeId,
-      nodeMetadata: response.node_metadata || {},
-    };
+  const authResult: ESPRMChallengeAuthResult = {
+    status: response.status,
+    description: response.description,
+    isRainmakerNode: response.is_rainmaker_node || false,
+    rainmakerNodeId: request.rainmakerNodeId,
+    matterNodeId: request.matterNodeId,
+    nodeMetadata: response.node_metadata || {},
+  };
 
-    return authResult;
-  } catch (error) {
-    throw error;
-  }
+  return authResult;
 }
 
 /**

@@ -8,3 +8,4 @@ import "./ESPRMUser";
 import "./ESPRMGroup";
 import "./ESPRMFabric";
 import "./ESPRMMatterCommissioningRequest";
+import "./ESPRMMatterNode";
