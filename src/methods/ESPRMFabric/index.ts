@@ -5,6 +5,7 @@
  */
 
 import "./getRMMatterNodeList";
+import "./getMatterNodes";
 import "./getFabricDetails";
 import "./issueNodeNoC";
 import "./issueUserNoC";

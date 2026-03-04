@@ -124,7 +124,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
   afterEach(async () => {
     // Restore original methods
     ESPRMAPIManager.authorizeRequest = originalAuthorizeRequest;
-    ESPRMMatterBase.setMatterAdapter(originalAdapter);
+    ESPRMMatterBase.ESPMatterAdapter = (originalAdapter);
 
     // Cleanup test resources after each test
     await cleanupAllResources();
@@ -160,7 +160,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       // Remove adapter
-      ESPRMMatterBase.setMatterAdapter(undefined as any);
+      ESPRMMatterBase.ESPMatterAdapter = (undefined as any);
 
       const onProgress = jest.fn();
 
@@ -172,7 +172,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
     test("should throw error when adapter is null", async () => {
       const testFabric = await createTestFabric();
 
-      ESPRMMatterBase.setMatterAdapter(null as any);
+      ESPRMMatterBase.ESPMatterAdapter = (null as any);
 
       const onProgress = jest.fn();
 
@@ -193,7 +193,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       const onProgress = jest.fn();
 
@@ -223,7 +223,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       const onProgress = jest.fn();
 
@@ -246,7 +246,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       const onProgress = jest.fn();
 
@@ -276,7 +276,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API responses
       ESPRMAPIManager.authorizeRequest = jest.fn().mockResolvedValue({
@@ -355,7 +355,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to fail for NOC issuance
       ESPRMAPIManager.authorizeRequest = jest
@@ -416,7 +416,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API responses for NOC issuance
       ESPRMAPIManager.authorizeRequest = jest.fn().mockResolvedValue({
@@ -474,7 +474,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API responses
       ESPRMAPIManager.authorizeRequest = jest.fn().mockResolvedValue({
@@ -568,7 +568,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to fail - simulates request not found
       ESPRMAPIManager.authorizeRequest = jest
@@ -617,7 +617,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to fail on confirmation
       let callCount = 0;
@@ -700,7 +700,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       const onProgress = jest.fn();
 
@@ -727,7 +727,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock API to throw error
       ESPRMAPIManager.authorizeRequest = jest
@@ -775,7 +775,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       const onProgress = jest.fn();
       const standardQR = "MT:Y.K90SO527JA0648G00";
@@ -798,7 +798,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       const onProgress = jest.fn();
       const manualCode = "34970112332";
@@ -829,7 +829,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
 
       // Mock all API calls
       ESPRMAPIManager.authorizeRequest = jest.fn().mockResolvedValue({

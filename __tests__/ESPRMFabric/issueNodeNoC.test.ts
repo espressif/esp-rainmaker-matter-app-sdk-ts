@@ -169,13 +169,13 @@ describe("[Unit Test]: ESPRMFabric - issueNodeNoC() with Mocked API", () => {
       startEcosystemCommissioning: jest.fn(),
       postMessage: jest.fn().mockResolvedValue(undefined),
     };
-    ESPRMMatterBase.setMatterAdapter(mockAdapter);
+    ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
   });
 
   afterEach(async () => {
     // Restore original methods
     (ESPRMAPIManager as any).authorizeRequest = originalAuthorizeRequest;
-    ESPRMMatterBase.setMatterAdapter(originalAdapter);
+    ESPRMMatterBase.ESPMatterAdapter = (originalAdapter);
 
     // Cleanup test resources
     await cleanupTestResources();
@@ -212,7 +212,7 @@ describe("[Unit Test]: ESPRMFabric - issueNodeNoC() with Mocked API", () => {
       testFabric = await createTestFabric();
 
       // Remove adapter
-      ESPRMMatterBase.setMatterAdapter(undefined as any);
+      ESPRMMatterBase.ESPMatterAdapter = (undefined as any);
 
       // Mock API response (should not be reached)
       (ESPRMAPIManager as any).authorizeRequest = jest.fn().mockResolvedValue({

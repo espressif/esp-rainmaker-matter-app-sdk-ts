@@ -79,7 +79,6 @@ const MatterErrorLabels = {
  * @enum {string}
  */
 const MatterAPIOperations = {
-  /** API operation for adding nodes or certificates. */
   ADD: "add",
 } as const;
 
@@ -122,34 +121,6 @@ const MatterNodeTypes = {
 } as const;
 
 /**
- * An object containing device category constants for Matter device classification.
- *
- * @enum {string}
- */
-const MatterDeviceCategories = {
-  /** Device category for pure Matter devices. */
-  PURE_MATTER: "pure_matter",
-  /** Device category for RainMaker + Matter devices. */
-  RAINMAKER_MATTER: "rainmaker_matter",
-  /** Device category for unknown or unsupported devices. */
-  UNKNOWN: "unknown",
-} as const;
-
-/**
- * An object containing status method constants for device communication.
- *
- * @enum {string}
- */
-const MatterStatusMethods = {
-  /** Use RainMaker cloud APIs for device communication. */
-  RAINMAKER: "rainmaker",
-  /** Use local Matter controller for device communication. */
-  MATTER_CONTROLLER: "matter_controller",
-  /** Use a combination of both methods for optimal results. */
-  HYBRID: "hybrid",
-} as const;
-
-/**
  * An object containing message types for postMessage communication with native platform.
  * These types help the native side differentiate between different kinds of messages
  * sent from the Matter SDK via the postMessage method.
@@ -180,6 +151,48 @@ const ESPCommissioningProgressMessages = {
   NODE_CONFIRMATION_FAILED: "Matter node confirmation failed.",
 } as const;
 
+/**
+ * Subscription channel IDs for Matter SDK.
+ * Extends the base SDK's subscription channel system with Matter-specific channels.
+ */
+const MatterSubscriptionChannelIds = {
+  /** Matter subscription channel ID for local Matter attribute subscriptions. */
+  MATTER: "matter",
+} as const;
+
+/**
+ * Standard Matter cluster IDs used for attribute mapping.
+ * @see Matter Application Cluster Specification
+ */
+const MatterClusterId = {
+  /** On/Off cluster */
+  ON_OFF: 6,
+  /** Level Control cluster */
+  LEVEL_CONTROL: 8,
+  /** Color Control cluster */
+  COLOR_CONTROL: 768,
+  /** Temperature Measurement cluster */
+  TEMPERATURE_MEASUREMENT: 1026,
+} as const;
+
+/**
+ * Standard Matter attribute IDs within their respective clusters.
+ */
+const MatterAttributeId = {
+  /** OnOff attribute in On/Off cluster */
+  ON_OFF: 0,
+  /** CurrentLevel attribute in Level Control cluster */
+  CURRENT_LEVEL: 0,
+  /** CurrentHue attribute in Color Control cluster */
+  CURRENT_HUE: 0,
+  /** CurrentSaturation attribute in Color Control cluster */
+  CURRENT_SATURATION: 1,
+  /** ColorTemperatureMireds attribute in Color Control cluster */
+  COLOR_TEMPERATURE_MIREDS: 7,
+  /** MeasuredValue attribute in Temperature Measurement cluster */
+  MEASURED_VALUE: 0,
+} as const;
+
 export {
   MatterValidationErrorCodes,
   MatterCommissioningErrorCodes,
@@ -189,8 +202,9 @@ export {
   MatterCSRTypes,
   MatterStatusTypes,
   MatterNodeTypes,
-  MatterDeviceCategories,
-  MatterStatusMethods,
   MatterPostMessageTypes,
   ESPCommissioningProgressMessages,
+  MatterSubscriptionChannelIds,
+  MatterClusterId,
+  MatterAttributeId,
 };

@@ -209,9 +209,9 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
     });
   });
 
-  describe("setMatterAdapter() Method", () => {
-    test("should have setMatterAdapter method", () => {
-      expect(typeof ESPRMMatterBase.setMatterAdapter).toBe("function");
+  describe("ESPMatterAdapter property", () => {
+    test("should have ESPMatterAdapter property", () => {
+      expect("ESPMatterAdapter" in ESPRMMatterBase).toBe(true);
     });
 
     test("should set the adapter correctly", () => {
@@ -221,18 +221,18 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(mockAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = mockAdapter;
 
       expect(ESPRMMatterBase.ESPMatterAdapter).toBe(mockAdapter);
     });
 
     test("should allow setting adapter to null", () => {
-      ESPRMMatterBase.setMatterAdapter(null as any);
+      ESPRMMatterBase.ESPMatterAdapter = null as any;
       expect(ESPRMMatterBase.ESPMatterAdapter).toBeNull();
     });
 
     test("should allow setting adapter to undefined", () => {
-      ESPRMMatterBase.setMatterAdapter(undefined as any);
+      ESPRMMatterBase.ESPMatterAdapter = undefined as any;
       expect(ESPRMMatterBase.ESPMatterAdapter).toBeUndefined();
     });
 
@@ -249,10 +249,10 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(firstAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = firstAdapter;
       expect(ESPRMMatterBase.ESPMatterAdapter).toBe(firstAdapter);
 
-      ESPRMMatterBase.setMatterAdapter(secondAdapter);
+      ESPRMMatterBase.ESPMatterAdapter = secondAdapter;
       expect(ESPRMMatterBase.ESPMatterAdapter).toBe(secondAdapter);
       expect(ESPRMMatterBase.ESPMatterAdapter).not.toBe(firstAdapter);
     });
@@ -305,7 +305,7 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
       };
 
       expect(() => {
-        ESPRMMatterBase.setMatterAdapter(compliantAdapter);
+        ESPRMMatterBase.ESPMatterAdapter = compliantAdapter;
       }).not.toThrow();
 
       expect(ESPRMMatterBase.ESPMatterAdapter).toBe(compliantAdapter);
@@ -318,7 +318,7 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.setMatterAdapter(adapter);
+      ESPRMMatterBase.ESPMatterAdapter = adapter;
       const storedAdapter = ESPRMMatterBase.ESPMatterAdapter;
 
       expect(typeof storedAdapter.generateCSR).toBe("function");
