@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v2.0.0]
+
+> Supports [@espressif/rainmaker-base-sdk v3.0.0](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.0.0)
+
+### Changed
+
+- **RainMaker Base SDK Version Upgrade**
+
+  - Updated Matter SDK to maintain compatibility with the latest RainMaker Base SDK.
+
 ## [v1.1.0]
  
 > Supports [@espressif/rainmaker-base-sdk v2.2.2](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/2.2.2)
