@@ -64,6 +64,6 @@
     "typescript": "^5.7.3"
   },
   "dependencies": {
-    "@espressif/rainmaker-base-sdk": "^2.0.5"
+    "@espressif/rainmaker-base-sdk": "3.0.0"
   }
 }
