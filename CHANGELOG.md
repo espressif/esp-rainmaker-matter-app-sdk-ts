@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v2.0.1]
+
+> Supports [@espressif/rainmaker-base-sdk ^3.0.1](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.0.1)
+
+### Changed
+
+- **RainMaker Base SDK Dependency Versioning**
+
+  - Updated RainMaker Base SDK dependency from a fixed version to semver caret (`^`) versioning.
+  - Allows automatic adoption of compatible minor and patch updates within the same major version.
+
 ## [v2.0.0]
 
 > Supports [@espressif/rainmaker-base-sdk v3.0.0](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.0.0)
