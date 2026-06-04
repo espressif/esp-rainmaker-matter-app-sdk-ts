@@ -6,7 +6,8 @@
 
 import { ESPRMAPIManager } from "@espressif/rainmaker-base-sdk";
 import { ESPRMMatterCommissioningRequest } from "../../src/ESPRMMatterCommissioningRequest";
-import "../../src/methods/ESPRMMatterCommissioningRequest/confirmMatterNodeCommissioning";
+import { ESPRMMatterNodeType } from "../../src/utils/constants";
+import "../../src/methods/ESPRMMatterCommissioningRequest/ConfirmMatterNodeCommissioning";
 
 describe("[Unit Test]: ESPRMMatterCommissioningRequest with Mocked API", () => {
   let commissioningRequest: ESPRMMatterCommissioningRequest;
@@ -90,7 +91,7 @@ describe("[Unit Test]: ESPRMMatterCommissioningRequest with Mocked API", () => {
 
         await expect(
           commissioningRequest.confirmMatterNodeCommissioning({
-            nodeType: "pure_matter",
+            nodeType: ESPRMMatterNodeType.pureMatter,
             status: "success",
           })
         ).rejects.toThrow(
@@ -103,7 +104,7 @@ describe("[Unit Test]: ESPRMMatterCommissioningRequest with Mocked API", () => {
 
         await expect(
           commissioningRequest.confirmMatterNodeCommissioning({
-            nodeType: "pure_matter",
+            nodeType: ESPRMMatterNodeType.pureMatter,
             status: "success",
           })
         ).rejects.toThrow(
@@ -114,7 +115,7 @@ describe("[Unit Test]: ESPRMMatterCommissioningRequest with Mocked API", () => {
       test("should throw error when status is invalid", async () => {
         await expect(
           commissioningRequest.confirmMatterNodeCommissioning({
-            nodeType: "pure_matter",
+            nodeType: ESPRMMatterNodeType.pureMatter,
             status: "invalid" as any,
           })
         ).rejects.toThrow(
@@ -146,7 +147,7 @@ describe("[Unit Test]: ESPRMMatterCommissioningRequest with Mocked API", () => {
 
         const response =
           await commissioningRequest.confirmMatterNodeCommissioning({
-            nodeType: "pure_matter",
+            nodeType: ESPRMMatterNodeType.pureMatter,
             status: "success",
           });
 
@@ -173,7 +174,7 @@ describe("[Unit Test]: ESPRMMatterCommissioningRequest with Mocked API", () => {
         };
 
         await commissioningRequest.confirmMatterNodeCommissioning({
-          nodeType: "pure_matter",
+          nodeType: ESPRMMatterNodeType.pureMatter,
           status: "success",
           metadata: testMetadata,
         });
@@ -189,7 +190,7 @@ describe("[Unit Test]: ESPRMMatterCommissioningRequest with Mocked API", () => {
 
         await expect(
           commissioningRequest.confirmMatterNodeCommissioning({
-            nodeType: "pure_matter",
+            nodeType: ESPRMMatterNodeType.pureMatter,
             status: "success",
           })
         ).rejects.toThrow("Pure Matter confirmation failed");
@@ -198,7 +199,7 @@ describe("[Unit Test]: ESPRMMatterCommissioningRequest with Mocked API", () => {
 
     describe("RainMaker + Matter Node Confirmation", () => {
       const rainmakerRequest = {
-        nodeType: "rainmaker_matter" as const,
+        nodeType: ESPRMMatterNodeType.rainmakerMatter,
         status: "success" as const,
         rainmakerNodeId: "rm-node-123",
         matterNodeId: "matter-node-456",

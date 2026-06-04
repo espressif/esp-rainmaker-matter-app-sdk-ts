@@ -50,7 +50,7 @@ describe("[Unit Test]: SDK Exports", () => {
   test("should have ESPRMMatterBase with static properties", () => {
     expect("matterVendorId" in ESPRMMatterBase).toBe(true);
     expect(typeof ESPRMMatterBase.configure).toBe("function");
-    expect("ESPMatterAdapter" in ESPRMMatterBase).toBe(true);
+    expect("ESPMatterCommissioningAdaptor" in ESPRMMatterBase).toBe(true);
   });
 
   test("should allow configuring matter vendor ID", () => {

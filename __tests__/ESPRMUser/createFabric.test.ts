@@ -6,10 +6,11 @@
 
 import { ESPRMUser } from "@espressif/rainmaker-base-sdk";
 import { ESPRMFabric } from "../../src/ESPRMFabric";
-import "../../src/methods/ESPRMUser/createFabric";
+import "../../src/methods/ESPRMUser/CreateFabric";
 import { configureAuthInstance } from "../utils/configureAuthInstance";
+import { describeIntegration } from "../utils/integrationTest";
 
-describe("[Unit Test]: ESPRMUser - createFabric()", () => {
+describeIntegration("[Unit Test]: ESPRMUser - createFabric()", () => {
   let esprmUser: ESPRMUser;
   let createdFabrics: ESPRMFabric[] = [];
 

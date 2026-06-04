@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import "./getGroupsAndFabrics";
-import "./getFabricById";
-import "./getFabricByName";
-import "./createFabric";
-import "./prepareFabricForCommissioning";
+import "./GetGroups";
+import "./GetFabricById";
+import "./GetNodeDetails";
+import "./CreateFabric";
+import "./EventSubscriptionModel";

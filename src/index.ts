@@ -6,10 +6,16 @@
 
 export * from "@espressif/rainmaker-base-sdk";
 
-// import "./ESPRMMatterNode";
+import "./ESPRMMatterNode";
+import "./methods/export";
 
 export { ESPRMMatterBase } from "./ESPRMMatterBase";
-// export { ESPRMMatterNode } from "./ESPRMMatterNode";
+export { ESPRMFabric } from "./ESPRMFabric";
+export { ESPRMMatterCommissioningRequest } from "./ESPRMMatterCommissioningRequest";
+export { ESPRMMatterNode } from "./ESPRMMatterNode";
+export { ESPRMMatterDevice } from "./ESPRMMatterDevice";
+export { ESPRMMatterDeviceParam } from "./ESPRMMatterDeviceParam";
+export { ESPRMMatterNodeStorage } from "./storage/ESPRMMatterNodeStorage";
 
 // Exports interfaces, enums, and classes with augmented methods
 export * from "./types";
@@ -19,3 +25,19 @@ export * from "./services/ESPMatterTransport";
 export * from "./services/ESPMatterSubscriptionChannel";
 // Exports constants, validators, and error classes
 export * from "./utils/export";
+export {
+  registerClusterConfig,
+  setClusterConfig,
+  getClusterConfig,
+  clearClusterConfig,
+  getClusterRegistryEntry,
+  encodeClusterParamValue,
+} from "./config/clusterRegistry";
+export type {
+  ClusterParamOption,
+  ClusterParamResolver,
+  ClusterParamDefinition,
+  ClusterRegistryEntry,
+  ClusterConfigMap,
+} from "./config/cluster.types";
+export { MATTER_PARAM_VALUE_UNKNOWN } from "./config/cluster.types";

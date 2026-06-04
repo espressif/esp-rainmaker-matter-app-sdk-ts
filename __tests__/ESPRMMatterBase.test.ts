@@ -6,28 +6,28 @@
 // @ts-nocheck
 
 import { ESPRMMatterBase } from "../src/ESPRMMatterBase";
-import { ESPMatterAdapterInterface } from "../src/types/input";
+import { ESPMatterCommissioningAdaptorInterface } from "../src/types/io/input";
 
 describe("[Unit Test]: ESPRMMatterBase", () => {
   // Store original values to restore after tests
-  let originalAdapter: ESPMatterAdapterInterface | undefined;
+  let originalAdapter: ESPMatterCommissioningAdaptorInterface | undefined;
   let originalVendorId: string;
 
   beforeEach(() => {
     // Store original values
-    originalAdapter = ESPRMMatterBase.ESPMatterAdapter;
+    originalAdapter = ESPRMMatterBase.ESPMatterCommissioningAdaptor;
     originalVendorId = ESPRMMatterBase.matterVendorId;
   });
 
   afterEach(() => {
     // Restore original values
-    ESPRMMatterBase.ESPMatterAdapter = originalAdapter as any;
+    ESPRMMatterBase.ESPMatterCommissioningAdaptor = originalAdapter as any;
     ESPRMMatterBase.matterVendorId = originalVendorId;
   });
 
   describe("Static Properties", () => {
-    test("should have ESPMatterAdapter property", () => {
-      expect("ESPMatterAdapter" in ESPRMMatterBase).toBe(true);
+    test("should have ESPMatterCommissioningAdaptor property", () => {
+      expect("ESPMatterCommissioningAdaptor" in ESPRMMatterBase).toBe(true);
     });
 
     test("should have matterVendorId property", () => {
@@ -40,15 +40,15 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
       expect(ESPRMMatterBase.matterVendorId).toBe(testVendorId);
     });
 
-    test("should allow setting ESPMatterAdapter", () => {
-      const mockAdapter: ESPMatterAdapterInterface = {
+    test("should allow setting ESPMatterCommissioningAdaptor", () => {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = mockAdapter;
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBe(mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = mockAdapter;
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBe(mockAdapter);
     });
   });
 
@@ -70,8 +70,8 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
       expect(typeof ESPRMMatterBase.configure).toBe("function");
     });
 
-    test("should configure matterAdapter", () => {
-      const mockAdapter: ESPMatterAdapterInterface = {
+    test("should configure matterCommissioningAdaptor", () => {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
@@ -84,13 +84,13 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
           setItem: jest.fn(),
           removeItem: jest.fn(),
         },
-        matterAdapter: mockAdapter,
+        matterCommissioningAdaptor: mockAdapter,
         matterVendorId: "0x131B",
       };
 
       ESPRMMatterBase.configure(config);
 
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBe(mockAdapter);
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBe(mockAdapter);
     });
 
     test("should configure matterVendorId", () => {
@@ -111,7 +111,7 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
     });
 
     test("should configure both adapter and vendorId", () => {
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
@@ -125,18 +125,18 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
           setItem: jest.fn(),
           removeItem: jest.fn(),
         },
-        matterAdapter: mockAdapter,
+        matterCommissioningAdaptor: mockAdapter,
         matterVendorId: testVendorId,
       };
 
       ESPRMMatterBase.configure(config);
 
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBe(mockAdapter);
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBe(mockAdapter);
       expect(ESPRMMatterBase.matterVendorId).toBe(testVendorId);
     });
 
     test("should not change adapter when not provided in config", () => {
-      const initialAdapter = ESPRMMatterBase.ESPMatterAdapter;
+      const initialAdapter = ESPRMMatterBase.ESPMatterCommissioningAdaptor;
 
       const config = {
         baseUrl: "https://api.rainmaker.espressif.com",
@@ -150,12 +150,12 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
 
       ESPRMMatterBase.configure(config);
 
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBe(initialAdapter);
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBe(initialAdapter);
       expect(ESPRMMatterBase.matterVendorId).toBe("0xDEF0");
     });
 
     test("should throw error when matterVendorId is missing", () => {
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
@@ -168,7 +168,7 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
           setItem: jest.fn(),
           removeItem: jest.fn(),
         },
-        matterAdapter: mockAdapter,
+        matterCommissioningAdaptor: mockAdapter,
       };
 
       expect(() => {
@@ -209,52 +209,52 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
     });
   });
 
-  describe("ESPMatterAdapter property", () => {
-    test("should have ESPMatterAdapter property", () => {
-      expect("ESPMatterAdapter" in ESPRMMatterBase).toBe(true);
+  describe("ESPMatterCommissioningAdaptor property", () => {
+    test("should have ESPMatterCommissioningAdaptor property", () => {
+      expect("ESPMatterCommissioningAdaptor" in ESPRMMatterBase).toBe(true);
     });
 
     test("should set the adapter correctly", () => {
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = mockAdapter;
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = mockAdapter;
 
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBe(mockAdapter);
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBe(mockAdapter);
     });
 
     test("should allow setting adapter to null", () => {
-      ESPRMMatterBase.ESPMatterAdapter = null as any;
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBeNull();
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = null as any;
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBeNull();
     });
 
     test("should allow setting adapter to undefined", () => {
-      ESPRMMatterBase.ESPMatterAdapter = undefined as any;
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBeUndefined();
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = undefined as any;
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBeUndefined();
     });
 
     test("should replace existing adapter", () => {
-      const firstAdapter: ESPMatterAdapterInterface = {
+      const firstAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
 
-      const secondAdapter: ESPMatterAdapterInterface = {
+      const secondAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = firstAdapter;
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBe(firstAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = firstAdapter;
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBe(firstAdapter);
 
-      ESPRMMatterBase.ESPMatterAdapter = secondAdapter;
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBe(secondAdapter);
-      expect(ESPRMMatterBase.ESPMatterAdapter).not.toBe(firstAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = secondAdapter;
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBe(secondAdapter);
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).not.toBe(firstAdapter);
     });
   });
 
@@ -298,28 +298,28 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
 
   describe("Adapter Interface Compliance", () => {
     test("should accept adapter with all required methods", () => {
-      const compliantAdapter: ESPMatterAdapterInterface = {
+      const compliantAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn().mockResolvedValue({ csr: "test" }),
         startEcosystemCommissioning: jest.fn().mockResolvedValue(() => {}),
         postMessage: jest.fn().mockResolvedValue({}),
       };
 
       expect(() => {
-        ESPRMMatterBase.ESPMatterAdapter = compliantAdapter;
+        ESPRMMatterBase.ESPMatterCommissioningAdaptor = compliantAdapter;
       }).not.toThrow();
 
-      expect(ESPRMMatterBase.ESPMatterAdapter).toBe(compliantAdapter);
+      expect(ESPRMMatterBase.ESPMatterCommissioningAdaptor).toBe(compliantAdapter);
     });
 
     test("should store adapter with correct method signatures", () => {
-      const adapter: ESPMatterAdapterInterface = {
+      const adapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn(),
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = adapter;
-      const storedAdapter = ESPRMMatterBase.ESPMatterAdapter;
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = adapter;
+      const storedAdapter = ESPRMMatterBase.ESPMatterCommissioningAdaptor;
 
       expect(typeof storedAdapter.generateCSR).toBe("function");
       expect(typeof storedAdapter.startEcosystemCommissioning).toBe("function");

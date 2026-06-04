@@ -4,9 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import "./getRMMatterNodeList";
-import "./getMatterNodes";
-import "./getFabricDetails";
-import "./issueNodeNoC";
-import "./issueUserNoC";
-import "./startCommissioning";
+import "./GetNodesWithDetails";
+import "./GetFabricDetails";
+import "./IssueNodeNoC";
+import "./IssueUserNoC";
+import "./StartCommissioning";

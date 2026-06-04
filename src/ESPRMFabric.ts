@@ -5,7 +5,7 @@
  */
 
 import { ESPRMGroup } from "@espressif/rainmaker-base-sdk";
-import { ESPRMFabricDetails, ESPRMFabricInterface } from "./types/matter";
+import { ESPRMFabricDetails, ESPRMFabricInterface } from "./types/fabric";
 
 /**
  * Represents a Fabric that extends the base ESPRMGroup with Fabric-specific capabilities.
@@ -19,6 +19,7 @@ import { ESPRMFabricDetails, ESPRMFabricInterface } from "./types/matter";
  * @class ESPRMFabric
  * @extends ESPRMGroup
  * @implements ESPRMFabricInterface
+ * 
  */
 export class ESPRMFabric extends ESPRMGroup implements ESPRMFabricInterface {
   /**
