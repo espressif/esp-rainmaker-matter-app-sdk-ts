@@ -30,6 +30,13 @@ import {
 import { setClusterConfig } from "../../src/config/clusterRegistry";
 import { rvcClusterConfig } from "../fixtures/rvcClusterConfig";
 
+const ENDPOINT_1_NAME = "0x1";
+const MATTER_DEVICE_TYPE = "matter:256";
+
+function findEndpoint1Device<T extends { name: string }>(devices: T[]): T | undefined {
+  return devices.find((device) => device.name === ENDPOINT_1_NAME);
+}
+
 describe("[Unit Test]: TransformMatterNodeDetails — node-matter OnOff device", () => {
   const matterMeta = nodeMatterOnOffDeviceNodeDetails.metadata.Matter;
 
@@ -43,13 +50,11 @@ describe("[Unit Test]: TransformMatterNodeDetails — node-matter OnOff device",
 
   test("maps endpoint 1 OnOff cluster to param shell without cloud param values", () => {
     const nodeConfig = buildNodeConfig(matterMeta);
-    const endpoint1 = asMatterDevice(
-      nodeConfig!.devices.find((d) => asMatterDevice(d).type === "0x1")
-    );
+    const endpoint1 = asMatterDevice(findEndpoint1Device(nodeConfig!.devices));
 
     expect(endpoint1).toBeDefined();
-    expect(endpoint1.name).toBe("0x1");
-    expect(endpoint1.type).toBe("0x1");
+    expect(endpoint1.name).toBe(ENDPOINT_1_NAME);
+    expect(endpoint1.type).toBe(MATTER_DEVICE_TYPE);
     expect(endpoint1.params).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ type: "server:0x6", name: "" }),
@@ -65,7 +70,10 @@ describe("[Unit Test]: TransformMatterNodeDetails — node-matter OnOff device",
 
     expect(nodeConfig!.devices).toHaveLength(1);
     expect(nodeConfig!.devices[0]).toEqual(
-      expect.objectContaining({ type: "0x1", name: "0x1" })
+      expect.objectContaining({
+        type: MATTER_DEVICE_TYPE,
+        name: ENDPOINT_1_NAME,
+      })
     );
 
     expect(nodeConfig!.services).toHaveLength(1);
@@ -109,25 +117,25 @@ describe("[Unit Test]: buildESPRMMatterNodeDevices (direct)", () => {
     );
 
     expect(devices).toHaveLength(1);
-    expect(devices.map((d) => d.type)).toEqual(["0x1"]);
+    expect(devices.map((d) => d.type)).toEqual([MATTER_DEVICE_TYPE]);
   });
 
-  test("maps endpoint name, displayName, and type as endpoint id", () => {
+  test("maps endpoint name/displayName and matter device type", () => {
     const devices = buildESPRMMatterNodeDevices(
       matterAccessoryDeviceNodeDetails.metadata.Matter
     );
-    const endpoint1 = devices.find((d) => d.type === "0x1")!;
+    const endpoint1 = findEndpoint1Device(devices)!;
 
-    expect(endpoint1.name).toBe("0x1");
+    expect(endpoint1.name).toBe(ENDPOINT_1_NAME);
     expect(endpoint1.displayName).toBe("Matter Accessory");
-    expect(endpoint1.type).toBe("0x1");
+    expect(endpoint1.type).toBe(MATTER_DEVICE_TYPE);
   });
 
   test("leaves param values undefined until Matter read or subscription", () => {
     const matterMeta = nodeMatterOnOffDeviceNodeDetails.metadata.Matter;
 
     const devices = buildESPRMMatterNodeDevices(matterMeta);
-    const endpoint1 = devices.find((d) => d.type === "0x1")!;
+    const endpoint1 = findEndpoint1Device(devices)!;
     const onOffParam = endpoint1.params?.find((p) => p.type === "server:0x6");
 
     expect(onOffParam?.value).toBeUndefined();
@@ -187,9 +195,7 @@ describe("[Unit Test]: TransformMatterNodeDetails — Matter Accessory (API node
     expect(nodeConfig?.devices).toHaveLength(1);
     expect(nodeConfig?.services).toHaveLength(1);
 
-    const light = asMatterDevice(
-      nodeConfig!.devices.find((d) => asMatterDevice(d).type === "0x1")
-    );
+    const light = asMatterDevice(findEndpoint1Device(nodeConfig!.devices));
     const metadataService = nodeConfig!.services![0];
 
     const metadataParams = asMatterServiceParams(metadataService.params);
@@ -231,9 +237,8 @@ describe("[Unit Test]: TransformMatterNodeDetails — Matter Accessory (API node
 
   test("creates cluster params with type as cluster id", () => {
     const nodeConfig = buildNodeConfig(matterMeta);
-    const onOff = asMatterDevice(
-      nodeConfig!.devices.find((d) => asMatterDevice(d).type === "0x1")
-    ).params?.find((p) => p.type === "server:0x6");
+    const onOff = asMatterDevice(findEndpoint1Device(nodeConfig!.devices))
+      .params?.find((p) => p.type === "server:0x6");
 
     expect(onOff).toEqual(
       expect.objectContaining({
@@ -273,7 +278,7 @@ describe("[Unit Test]: TransformMatterNodeDetails — partial failure isolation"
       });
 
     const devices = buildESPRMMatterNodeDevices(matterMeta);
-    const endpoint1 = devices.find((d) => d.type === "0x1")!;
+    const endpoint1 = findEndpoint1Device(devices)!;
 
     expect(endpoint1.params?.some((p) => p.type.includes("0x6"))).toBe(false);
     expect(endpoint1.params?.length).toBeGreaterThan(0);
@@ -356,9 +361,7 @@ describe("[Unit Test]: TransformMatterNodeDetails — RVC Run Mode cluster (0x54
 
   test("compiles RVC Run Mode cluster into dropdown runMode param from registry defaults", () => {
     const nodeConfig = buildNodeConfig(rvcMatterMeta);
-    const endpoint1 = asMatterDevice(
-      nodeConfig!.devices.find((device) => asMatterDevice(device).type === "0x1")
-    );
+    const endpoint1 = asMatterDevice(findEndpoint1Device(nodeConfig!.devices));
 
     expect(endpoint1.params).toEqual(
       expect.arrayContaining([

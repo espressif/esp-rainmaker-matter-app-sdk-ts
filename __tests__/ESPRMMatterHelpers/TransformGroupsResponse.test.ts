@@ -12,7 +12,7 @@ import {
 } from "../../src/services/ESPRMMatterHelpers/TransformGroupsResponse";
 import { ESPRMMatterDevice } from "../../src/ESPRMMatterDevice";
 import { ESPRMMatterDeviceParam } from "../../src/ESPRMMatterDeviceParam";
-import { isMatterClusterParamType, isMatterEndpointType } from "../../src/utils/constants";
+import { isMatterClusterParamType } from "../../src/utils/constants";
 import {
   MATTER_ACCESSORY_NODE_ID,
   MATTER_FABRIC_GROUP_ID,
@@ -53,8 +53,8 @@ describe("[Unit Test]: TransformGroupsResponse — Matter fabrics", () => {
     expect((matterNode as ESPRMMatterNode).matterNodeId).toBe("064E38478154D66B");
 
     const endpoint1 = findDevice(matterNode, "0x1");
-    expect(isMatterEndpointType(endpoint1?.type ?? "")).toBe(true);
-    expect(endpoint1?.type).toBe("0x1");
+    expect(endpoint1?.name).toBe("0x1");
+    expect(endpoint1?.type).toBe("matter:256");
     expect(endpoint1?.params?.map((param) => param.type).sort()).toEqual([
       "server:0x1d",
       "server:0x3",
@@ -87,7 +87,7 @@ describe("[Unit Test]: TransformGroupsResponse — Matter fabrics", () => {
     const matterNode = fabric.nodeDetails![0] as ESPRMMatterNode;
     const endpoint = findDevice(matterNode, "0x1")!;
 
-    expect(isMatterEndpointType(endpoint.type)).toBe(true);
+    expect(endpoint.type).toBe("matter:256");
     expect(endpoint).toBeInstanceOf(ESPRMMatterDevice);
   });
 

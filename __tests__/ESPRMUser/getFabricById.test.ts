@@ -91,14 +91,6 @@ describeIntegration("[Unit Test]: ESPRMUser - getFabricById()", () => {
     );
   });
 
-  test("should throw when Matter fabric is not found", async () => {
-    await expect(
-      esprmUser.getFabricById("non-existent-fabric-group-id")
-    ).rejects.toThrow(
-      "ESPRMMatterFabricError: Matter fabric not found. The specified fabric ID may be invalid or the fabric may have been deleted."
-    );
-  }, 30000);
-
   describe("error handling", () => {
     let originalAuthorizeRequest: typeof ESPRMAPIManager.authorizeRequest;
 
@@ -108,6 +100,18 @@ describeIntegration("[Unit Test]: ESPRMUser - getFabricById()", () => {
 
     afterEach(() => {
       ESPRMAPIManager.authorizeRequest = originalAuthorizeRequest;
+    });
+
+    test("should throw when Matter fabric is not found", async () => {
+      ESPRMAPIManager.authorizeRequest = jest.fn().mockResolvedValue({
+        groups: [],
+      });
+
+      await expect(
+        esprmUser.getFabricById("non-existent-fabric-group-id")
+      ).rejects.toThrow(
+        "ESPRMMatterFabricError: Matter fabric not found. The specified fabric ID may be invalid or the fabric may have been deleted."
+      );
     });
 
     test("should throw when API returns no groups", async () => {
