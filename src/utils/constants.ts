@@ -9,7 +9,7 @@
  *
  * @enum {string}
  */
-const MatterValidationErrorCodes = {
+export const MatterValidationErrorCodes = {
   /** Error code indicating the request ID is missing or empty. */
   MISSING_REQUEST_ID: "MISSING_REQUEST_ID",
   /** Error code indicating the group ID is missing or empty. */
@@ -33,7 +33,7 @@ const MatterValidationErrorCodes = {
   /** Error code indicating the Matter Vendor ID is missing during configuration. */
   MISSING_MATTER_VENDOR_ID: "MISSING_MATTER_VENDOR_ID",
   /** Error code indicating the Matter adapter is not configured. */
-  MISSING_MATTER_ADAPTER: "MISSING_MATTER_ADAPTER",
+  MISSING_MATTER_COMMISSIONING_ADAPTOR: "MISSING_MATTER_COMMISSIONING_ADAPTOR",
   /** Error code indicating the event type is unsupported. */
   UNSUPPORTED_EVENT_TYPE: "UNSUPPORTED_EVENT_TYPE",
 } as const;
@@ -43,7 +43,7 @@ const MatterValidationErrorCodes = {
  *
  * @enum {string}
  */
-const MatterCommissioningErrorCodes = {
+export const MatterCommissioningErrorCodes = {
   /** Error code indicating the commissioning request failed. */
   COMMISSIONING_REQUEST_FAILED: "COMMISSIONING_REQUEST_FAILED",
   /** Error code indicating invalid commissioning state (e.g., confirmation without prior NOC request). */
@@ -57,7 +57,7 @@ const MatterCommissioningErrorCodes = {
  *
  * @enum {string}
  */
-const MatterFabricErrorCodes = {
+export const MatterFabricErrorCodes = {
   /** Error code indicating the fabric not found. */
   FABRIC_NOT_FOUND: "FABRIC_NOT_FOUND",
   /** Error code indicating the fabric conversion failed. */
@@ -67,10 +67,11 @@ const MatterFabricErrorCodes = {
 } as const;
 
 /** Represents the labels for the custom Matter errors. */
-const MatterErrorLabels = {
+export const MatterErrorLabels = {
   ESPRMMatterValidationError: "ESPRMMatterValidationError",
   ESPRMMatterCommissioningError: "ESPRMMatterCommissioningError",
   ESPRMMatterFabricError: "ESPRMMatterFabricError",
+  ESPRMMatterTransformError: "ESPRMMatterTransformError",
 } as const;
 
 /**
@@ -78,7 +79,7 @@ const MatterErrorLabels = {
  *
  * @enum {string}
  */
-const MatterAPIOperations = {
+export const MatterAPIOperations = {
   ADD: "add",
 } as const;
 
@@ -87,7 +88,7 @@ const MatterAPIOperations = {
  *
  * @enum {string}
  */
-const MatterCSRTypes = {
+export const MatterCSRTypes = {
   /** CSR type for Matter node certificates. */
   NODE: "node",
   /** CSR type for Matter user certificates. */
@@ -99,7 +100,7 @@ const MatterCSRTypes = {
  *
  * @enum {string}
  */
-const MatterStatusTypes = {
+export const MatterStatusTypes = {
   /** Status indicating pending operation. */
   PENDING: "pending",
   /** Status indicating successful operation. */
@@ -109,15 +110,25 @@ const MatterStatusTypes = {
 } as const;
 
 /**
+ * Enum representing Matter node types.
+ * - `pure_matter`: A pure Matter device (not running Rainmaker firmware)
+ * - `rainmaker_matter`: A Rainmaker device with Matter support
+ */
+export enum ESPRMMatterNodeType {
+  pureMatter = "pure_matter",
+  rainmakerMatter = "rainmaker_matter",
+}
+
+/**
  * An object containing node type constants for Matter commissioning.
  *
  * @enum {string}
  */
-const MatterNodeTypes = {
+export const MatterNodeTypes = {
   /** Node type for pure Matter devices (local mesh only). */
-  PURE_MATTER: "pure_matter",
+  PURE_MATTER: ESPRMMatterNodeType.pureMatter,
   /** Node type for RainMaker + Matter devices (cloud + local mesh). */
-  RAINMAKER_MATTER: "rainmaker_matter",
+  RAINMAKER_MATTER: ESPRMMatterNodeType.rainmakerMatter,
 } as const;
 
 /**
@@ -127,14 +138,14 @@ const MatterNodeTypes = {
  *
  * @enum {string}
  */
-const MatterPostMessageTypes = {
+export const MatterPostMessageTypes = {
   COMMISSIONING_CONFIRMATION_REQUEST: "COMMISSIONING_CONFIRMATION_REQUEST",
   COMMISSIONING_CONFIRMATION_RESPONSE: "COMMISSIONING_CONFIRMATION_RESPONSE",
   ISSUE_NODE_NOC_RESPONSE: "ISSUE_NODE_NOC_RESPONSE",
   NODE_NOC_REQUEST: "NODE_NOC_REQUEST",
 } as const;
 
-const ESPCommissioningProgressMessages = {
+export const ESPCommissioningProgressMessages = {
   /** Message indicating the commissioning is in progress. */
   STARTING_COMMISSIONING: "Starting commissioning",
   /** Message indicating the NOC is being requested from the backend. */
@@ -155,56 +166,112 @@ const ESPCommissioningProgressMessages = {
  * Subscription channel IDs for Matter SDK.
  * Extends the base SDK's subscription channel system with Matter-specific channels.
  */
-const MatterSubscriptionChannelIds = {
+export const MatterSubscriptionChannelIds = {
   /** Matter subscription channel ID for local Matter attribute subscriptions. */
   MATTER: "matter",
 } as const;
 
 /**
- * Standard Matter cluster IDs used for attribute mapping.
- * @see Matter Application Cluster Specification
+ * Transport mode keys for Matter node communication.
  */
-const MatterClusterId = {
-  /** On/Off cluster */
-  ON_OFF: 6,
-  /** Level Control cluster */
-  LEVEL_CONTROL: 8,
-  /** Color Control cluster */
-  COLOR_CONTROL: 768,
-  /** Temperature Measurement cluster */
-  TEMPERATURE_MEASUREMENT: 1026,
+export const ESPMatterTransportMode = {
+  /** Local Matter communication over the LAN (operational mDNS discovery). */
+  matter: MatterSubscriptionChannelIds.MATTER,
 } as const;
 
 /**
- * Standard Matter attribute IDs within their respective clusters.
+ * Defaults used by Matter local discovery subscriptions.
  */
-const MatterAttributeId = {
-  /** OnOff attribute in On/Off cluster */
-  ON_OFF: 0,
-  /** CurrentLevel attribute in Level Control cluster */
-  CURRENT_LEVEL: 0,
-  /** CurrentHue attribute in Color Control cluster */
-  CURRENT_HUE: 0,
-  /** CurrentSaturation attribute in Color Control cluster */
-  CURRENT_SATURATION: 1,
-  /** ColorTemperatureMireds attribute in Color Control cluster */
-  COLOR_TEMPERATURE_MIREDS: 7,
-  /** MeasuredValue attribute in Temperature Measurement cluster */
-  MEASURED_VALUE: 0,
+export const MatterDiscoveryDefaults = {
+  /** Matter operational mDNS service type. */
+  SERVICE_TYPE: "_matter._tcp.",
+  /** Local network mDNS domain. */
+  DOMAIN: "local.",
 } as const;
 
-export {
-  MatterValidationErrorCodes,
-  MatterCommissioningErrorCodes,
-  MatterFabricErrorCodes,
-  MatterErrorLabels,
-  MatterAPIOperations,
-  MatterCSRTypes,
-  MatterStatusTypes,
-  MatterNodeTypes,
-  MatterPostMessageTypes,
-  ESPCommissioningProgressMessages,
-  MatterSubscriptionChannelIds,
-  MatterClusterId,
-  MatterAttributeId,
-};
+/** Device type for a Matter endpoint mapped to {@link ESPRMDevice}. */
+export const MatterEndpointDeviceType = "matter.endpoint";
+
+/** Param type for a Matter cluster mapped to {@link ESPRMDeviceParam}. */
+export const MatterClusterParamType = "matter.cluster";
+
+/** Service holding Matter root endpoint (0x0) metadata clusters — not shown in UI. */
+export const MatterMetadataServiceName = "Matter Metadata";
+
+/** Service type for root endpoint metadata clusters. */
+export const MatterMetadataServiceType = "matter.metadata";
+
+/** RainMaker param `dataType` values for Matter cluster params. */
+export const MatterParamDataType = {
+  JSON: "json",
+  OBJECT: "object",
+  STRING: "string",
+} as const;
+
+/** RainMaker param `uiType` values for compiled Matter cluster params. */
+export const MatterParamUiType = {
+  DROPDOWN: "esp.ui.dropdown",
+} as const;
+
+/** RainMaker param `properties` values for Matter cluster params. */
+export const MatterParamProperty = {
+  READ: "read",
+  WRITE: "write",
+} as const;
+
+/** Matter cluster side labels used in param `type` (e.g. `"server:0x6"`). */
+export const MatterClusterSide = {
+  SERVER: "server",
+  CLIENT: "client",
+} as const;
+
+export type MatterClusterSide =
+  (typeof MatterClusterSide)[keyof typeof MatterClusterSide];
+
+/**
+ * Error codes for non-fatal Matter node-config transform failures.
+ * Logged via {@link failSafeBuild} when a step is skipped.
+ */
+export const MatterTransformErrorCodes = {
+  SERVICE_PARAM_TRANSFORM_FAILURE: "SERVICE_PARAM_TRANSFORM_FAILURE",
+  DEVICE_PARAM_TRANSFORM_FAILURE: "DEVICE_PARAM_TRANSFORM_FAILURE",
+  DEVICE_TRANSFORM_FAILURE: "DEVICE_TRANSFORM_FAILURE",
+  DEVICE_INSTANTIATION_FAILURE: "DEVICE_INSTANTIATION_FAILURE",
+  SERVICE_TRANSFORM_FAILURE: "SERVICE_TRANSFORM_FAILURE",
+  NODE_CONFIG_DEVICES_TRANSFORM_FAILURE: "NODE_CONFIG_DEVICES_TRANSFORM_FAILURE",
+  NODE_CONFIG_SERVICES_TRANSFORM_FAILURE: "NODE_CONFIG_SERVICES_TRANSFORM_FAILURE",
+  ATTRIBUTE_READ_FAILURE: "ATTRIBUTE_READ_FAILURE",
+  NODE_MAPPING_PARTIAL_FAILURE: "NODE_MAPPING_PARTIAL_FAILURE",
+  UNSUPPORTED_MATTER_NODE_DATA: "UNSUPPORTED_MATTER_NODE_DATA",
+} as const;
+
+/** Structured `reason` values for {@link MatterTransformErrorCodes} log context. */
+export const MatterTransformErrorReasons = {
+  UNSUPPORTED_MATTER_NODE_DATA:
+    "Node is not a Matter node (missing is_matter or metadata.Matter)",
+} as const;
+
+const MatterEndpointTypePattern = /^0x[0-9a-f]+$/i;
+const MatterClusterParamTypePattern = new RegExp(
+  `^(${MatterClusterSide.SERVER}|${MatterClusterSide.CLIENT}):0x[0-9a-f]+$`,
+  "i"
+);
+
+/** Whether a device `type` is a Matter endpoint id (e.g. `"0x1"`). */
+export function isMatterEndpointType(type: string): boolean {
+  return MatterEndpointTypePattern.test(type);
+}
+
+/** Whether a param `type` is a Matter cluster id (e.g. `"server:0x6"`). */
+export function isMatterClusterParamType(type: string): boolean {
+  return MatterClusterParamTypePattern.test(type);
+}
+
+/** Parses a Matter endpoint id from device `type` (e.g. `"0x1"` → 1). */
+export function parseMatterEndpointType(type: string): number | undefined {
+  if (!isMatterEndpointType(type)) {
+    return undefined;
+  }
+  const endpointId = parseInt(type, 16);
+  return Number.isNaN(endpointId) ? undefined : endpointId;
+}

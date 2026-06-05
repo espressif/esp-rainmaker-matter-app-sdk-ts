@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ESPRMMatterCommissioningRequestInterface } from "./types/matter";
+import { ESPRMMatterCommissioningRequestInterface } from "./types/fabric";
 
 /**
  * Represents a Matter commissioning request that can be used to confirm commissioning.

@@ -7,21 +7,22 @@
 import { ESPRMUser, ESPRMAPIManager } from "@espressif/rainmaker-base-sdk";
 import { ESPRMFabric } from "../../src/ESPRMFabric";
 import { ESPRMMatterBase } from "../../src/ESPRMMatterBase";
-import "../../src/methods/ESPRMFabric/startCommissioning";
-import "../../src/methods/ESPRMFabric/issueNodeNoC";
-import "../../src/methods/ESPRMFabric/getFabricDetails";
-import "../../src/methods/ESPRMUser/createFabric";
-import "../../src/methods/ESPRMGroup/convertToFabric";
-import "../../src/methods/ESPRMMatterCommissioningRequest/confirmMatterNodeCommissioning";
+import "../../src/methods/ESPRMFabric/StartCommissioning";
+import "../../src/methods/ESPRMFabric/IssueNodeNoC";
+import "../../src/methods/ESPRMFabric/GetFabricDetails";
+import "../../src/methods/ESPRMUser/CreateFabric";
+import "../../src/methods/ESPRMGroup/ConvertToFabric";
+import "../../src/methods/ESPRMMatterCommissioningRequest/ConfirmMatterNodeCommissioning";
 import { configureAuthInstance } from "../utils/configureAuthInstance";
 import {
-  ESPMatterAdapterInterface,
+  ESPMatterCommissioningAdaptorInterface,
   ESPCommissioningResponse,
   ESPCommissioningResponseStatus,
-} from "../../src/types/input";
+} from "../../src/types/io/input";
 import { matterValidationErrorMessages } from "../../src/utils/error/errorMessages";
+import { describeIntegration } from "../utils/integrationTest";
 
-describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
+describeIntegration("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
   let esprmUser: ESPRMUser;
 
   // Track all created resources for cleanup
@@ -107,7 +108,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
 
   // Mock API setup
   let originalAuthorizeRequest: typeof ESPRMAPIManager.authorizeRequest;
-  let originalAdapter: ESPMatterAdapterInterface;
+  let originalAdapter: ESPMatterCommissioningAdaptorInterface;
 
   beforeAll(async () => {
     // Configure authentication instance and login
@@ -118,13 +119,13 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
   beforeEach(() => {
     // Store original methods
     originalAuthorizeRequest = ESPRMAPIManager.authorizeRequest;
-    originalAdapter = ESPRMMatterBase.ESPMatterAdapter;
+    originalAdapter = ESPRMMatterBase.ESPMatterCommissioningAdaptor;
   });
 
   afterEach(async () => {
     // Restore original methods
     ESPRMAPIManager.authorizeRequest = originalAuthorizeRequest;
-    ESPRMMatterBase.ESPMatterAdapter = (originalAdapter);
+    ESPRMMatterBase.ESPMatterCommissioningAdaptor = (originalAdapter);
 
     // Cleanup test resources after each test
     await cleanupAllResources();
@@ -160,25 +161,25 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       // Remove adapter
-      ESPRMMatterBase.ESPMatterAdapter = (undefined as any);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (undefined as any);
 
       const onProgress = jest.fn();
 
       await expect(
         testFabric.startCommissioning(mockQRCode, onProgress)
-      ).rejects.toThrow(matterValidationErrorMessages.MISSING_MATTER_ADAPTER);
+      ).rejects.toThrow(matterValidationErrorMessages.MISSING_MATTER_COMMISSIONING_ADAPTOR);
     }, 30000);
 
     test("should throw error when adapter is null", async () => {
       const testFabric = await createTestFabric();
 
-      ESPRMMatterBase.ESPMatterAdapter = (null as any);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (null as any);
 
       const onProgress = jest.fn();
 
       await expect(
         testFabric.startCommissioning(mockQRCode, onProgress)
-      ).rejects.toThrow(matterValidationErrorMessages.MISSING_MATTER_ADAPTER);
+      ).rejects.toThrow(matterValidationErrorMessages.MISSING_MATTER_COMMISSIONING_ADAPTOR);
     }, 30000);
   });
 
@@ -187,13 +188,13 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       const mockCleanupFn = jest.fn();
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn().mockResolvedValue(mockCleanupFn),
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       const onProgress = jest.fn();
 
@@ -217,13 +218,13 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
     test("should call onProgress callback with starting message", async () => {
       const testFabric = await createTestFabric();
 
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn().mockResolvedValue(jest.fn()),
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       const onProgress = jest.fn();
 
@@ -240,13 +241,13 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       const mockCleanupFn = jest.fn();
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn().mockResolvedValue(mockCleanupFn),
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       const onProgress = jest.fn();
 
@@ -265,7 +266,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       let capturedEventHandler: any;
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest
           .fn()
@@ -276,7 +277,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       // Mock API responses
       ESPRMAPIManager.authorizeRequest = jest.fn().mockResolvedValue({
@@ -344,7 +345,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       let capturedEventHandler: any;
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest
           .fn()
@@ -355,7 +356,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       // Mock API to fail for NOC issuance
       ESPRMAPIManager.authorizeRequest = jest
@@ -405,7 +406,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       };
 
       let capturedEventHandler: any;
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest
           .fn()
@@ -416,7 +417,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       // Mock API responses for NOC issuance
       ESPRMAPIManager.authorizeRequest = jest.fn().mockResolvedValue({
@@ -463,7 +464,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       let capturedEventHandler: any;
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest
           .fn()
@@ -474,7 +475,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       // Mock API responses
       ESPRMAPIManager.authorizeRequest = jest.fn().mockResolvedValue({
@@ -557,7 +558,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       let capturedEventHandler: any;
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest
           .fn()
@@ -568,7 +569,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       // Mock API to fail - simulates request not found
       ESPRMAPIManager.authorizeRequest = jest
@@ -606,7 +607,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       let capturedEventHandler: any;
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest
           .fn()
@@ -617,7 +618,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       // Mock API to fail on confirmation
       let callCount = 0;
@@ -689,7 +690,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       let capturedEventHandler: any;
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest
           .fn()
@@ -700,7 +701,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       const onProgress = jest.fn();
 
@@ -716,7 +717,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       let capturedEventHandler: any;
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest
           .fn()
@@ -727,7 +728,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       // Mock API to throw error
       ESPRMAPIManager.authorizeRequest = jest
@@ -769,13 +770,13 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
     test("should accept standard Matter QR code format", async () => {
       const testFabric = await createTestFabric();
 
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn().mockResolvedValue(jest.fn()),
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       const onProgress = jest.fn();
       const standardQR = "MT:Y.K90SO527JA0648G00";
@@ -792,13 +793,13 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
     test("should accept manual pairing code format", async () => {
       const testFabric = await createTestFabric();
 
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest.fn().mockResolvedValue(jest.fn()),
         postMessage: jest.fn(),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       const onProgress = jest.fn();
       const manualCode = "34970112332";
@@ -818,7 +819,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
       const testFabric = await createTestFabric();
 
       let capturedEventHandler: any;
-      const mockAdapter: ESPMatterAdapterInterface = {
+      const mockAdapter: ESPMatterCommissioningAdaptorInterface = {
         generateCSR: jest.fn(),
         startEcosystemCommissioning: jest
           .fn()
@@ -829,7 +830,7 @@ describe("[Unit Test]: ESPRMFabric - startCommissioning()", () => {
         postMessage: jest.fn().mockResolvedValue(undefined),
       };
 
-      ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
 
       // Mock all API calls
       ESPRMAPIManager.authorizeRequest = jest.fn().mockResolvedValue({

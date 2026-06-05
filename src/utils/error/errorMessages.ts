@@ -45,9 +45,9 @@ const matterValidationErrorMessages = {
   /** Error message indicating that Matter Vendor ID is required during configuration. */
   MISSING_MATTER_VENDOR_ID:
     "ESPRMMatterValidationError: Matter Vendor ID is required and cannot be empty. Please provide matterVendorId in the configuration.",
-  /** Error message indicating that Matter adapter is not configured. */
-  MISSING_MATTER_ADAPTER:
-    "ESPRMMatterValidationError: Matter adapter is not configured. Please configure it using ESPRMMatterBase configure method before starting commissioning.",
+  /** Error message indicating that Matter commissioning adaptor is not configured. */
+  MISSING_MATTER_COMMISSIONING_ADAPTOR:
+    "ESPRMMatterValidationError: Matter commissioning adaptor is not configured. Please provide matterCommissioningAdaptor in ESPRMMatterBase.configure() before starting commissioning.",
   /** Error message indicating that the event type is unsupported. */
   UNSUPPORTED_EVENT_TYPE:
     "ESPRMMatterValidationError: Unsupported event type. Must be 'NODE_NOC_REQUEST' or 'COMMISSIONING_CONFIRMATION_REQUEST'.",
@@ -90,8 +90,38 @@ const matterFabricErrorMessages = {
     "ESPRMMatterFabricError: Invalid fabric configuration. Please check fabric parameters and security settings.",
 };
 
+/**
+ * Contains error messages for non-fatal Matter node-config transform failures.
+ *
+ * These messages are logged when an individual transform step fails and is
+ * skipped so sibling and parent transforms can continue.
+ */
+const matterTransformErrorMessages = {
+  SERVICE_PARAM_TRANSFORM_FAILURE:
+    "ESPRMMatterTransformError: Failed to transform a Matter service cluster param.",
+  DEVICE_PARAM_TRANSFORM_FAILURE:
+    "ESPRMMatterTransformError: Failed to transform a Matter device cluster param.",
+  DEVICE_TRANSFORM_FAILURE:
+    "ESPRMMatterTransformError: Failed to transform a Matter endpoint device.",
+  DEVICE_INSTANTIATION_FAILURE:
+    "ESPRMMatterTransformError: Failed to instantiate a Matter device on the node.",
+  SERVICE_TRANSFORM_FAILURE:
+    "ESPRMMatterTransformError: Failed to transform Matter root-endpoint services.",
+  NODE_CONFIG_DEVICES_TRANSFORM_FAILURE:
+    "ESPRMMatterTransformError: Failed to transform Matter nodeConfig devices.",
+  NODE_CONFIG_SERVICES_TRANSFORM_FAILURE:
+    "ESPRMMatterTransformError: Failed to transform Matter nodeConfig services.",
+  ATTRIBUTE_READ_FAILURE:
+    "ESPRMMatterTransformError: Failed to read a Matter cluster attribute value.",
+  NODE_MAPPING_PARTIAL_FAILURE:
+    "ESPRMMatterTransformError: Failed to map one or more node details during transform.",
+  UNSUPPORTED_MATTER_NODE_DATA:
+    "ESPRMMatterTransformError: mapMatterNodeData only supports Matter nodes (is_matter or metadata.Matter).",
+};
+
 export {
   matterValidationErrorMessages,
   matterCommissioningErrorMessages,
   matterFabricErrorMessages,
+  matterTransformErrorMessages,
 };
