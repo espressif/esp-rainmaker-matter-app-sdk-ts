@@ -19,9 +19,12 @@ The `@espressif/rainmaker-matter-sdk` package provides a comprehensive SDK for i
   - [Managing User Certificates](#managing-user-certificates)
   - [Advanced Fabric Management](#advanced-fabric-management)
   - [Converting Groups to Fabrics](#converting-groups-to-fabrics)
+  - [Matter Local Control](#matter-local-control)
+  - [Matter Attribute Subscriptions](#matter-attribute-subscriptions)
+  - [Matter Local Discovery Events](#matter-local-discovery-events)
+- [Adapter Reference](#adapter-reference)
 - [Resources](#resources)
 - [License](#license)
-- [API Documentation](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/)
 
 ## Overview
 
@@ -32,6 +35,8 @@ The SDK provides:
 - **Matter Fabric Management:** Create and manage Matter fabrics with full certificate authority capabilities
 - **Device Commissioning:** Support for both pure Matter devices and RainMaker-enabled Matter devices
 - **Certificate Management:** Issue and manage Node Operational Certificates (NoCs) and user certificates
+- **Local Matter Control:** Read and write cluster attributes via a platform `matterControlAdapter`
+- **Real-Time Subscriptions:** Stream Matter attribute updates through the base SDK subscription manager
 - **Cross-Platform Compatibility:** Works with React Native and other cross-platform frameworks
 
 ## Key Features
@@ -39,6 +44,9 @@ The SDK provides:
 - [x] **Matter Fabric Creation:** Create and configure Matter fabrics with automatic certificate generation
 - [x] **Certificate Management:** Issue NoCs for devices and user certificates for fabric access
 - [x] **Challenge-Response Authentication:** Secure device authentication using cryptographic challenges
+- [x] **Local Matter Control:** `getValue` / `setValue` on `ESPRMMatterDeviceParam` using the Matter control adapter
+- [x] **Matter Attribute Subscriptions:** Low-latency local updates mapped to RainMaker parameters
+- [x] **Local Discovery Events:** Subscribe to Matter operational discovery and device-lost events
 - [x] **Paginated Responses:** Efficient handling of large datasets with built-in pagination support
 
 ## Integration with Base SDK
@@ -51,7 +59,8 @@ Before installing the `@espressif/rainmaker-matter-sdk` package, ensure you meet
 
 - **Node.js**: Version 22.0.0 or higher is recommended
 - **Package Manager**: Any one from npm, yarn, or pnpm installed
-- **ESP Rainmaker Base SDK**: This package extends the base RainMaker SDK functionality
+- **ESP Rainmaker Base SDK**: [`@espressif/rainmaker-base-sdk`](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk) **^3.0.1** (required for Matter subscriptions via the base SDK subscription manager)
+- **Native Matter adapters**: Platform implementations for commissioning, control, subscriptions, and optional local discovery (see [Adapter Reference](#adapter-reference))
 
 ## Installation
 
@@ -135,11 +144,14 @@ After installation, you can import and configure the SDK in your project as show
 
 ### Basic Configuration
 
-Begin by configuring the base ESP Rainmaker SDK, authenticating the user, and wiring in your Matter adapter so the SDK can talk to native commissioning modules:
+Begin by configuring the base ESP Rainmaker SDK, authenticating the user, and wiring in your native Matter adapters (commissioning is required; control and subscription adapters enable local device interaction):
 
 ```javascript
 import { ESPRMBase, ESPRMMatterBase } from "@espressif/rainmaker-matter-sdk";
-import { matterAdapter } from "./adapters/ESPMatterAdapter";
+import { matterCommissioningAdaptor } from "./adapters/ESPMatterCommissioningAdaptor";
+import { matterControlAdapter } from "./adapters/ESPMatterControlAdapter";
+import { matterSubscriptionAdapter } from "./adapters/ESPMatterSubscriptionAdapter";
+import { matterLocalDiscoveryAdapter } from "./adapters/ESPMatterLocalDiscoveryAdapter";
 
 // Configure the base RainMaker SDK
 ESPRMBase.configure({
@@ -147,16 +159,30 @@ ESPRMBase.configure({
   version: "v1",
 });
 
-// Wire Matter SDK to the native adapter + vendor ID
+// Wire Matter SDK adapters + vendor ID (see Adapter Reference in API docs)
 ESPRMMatterBase.configure({
-  matterAdapter,
-  matterVendorId: 0x131b,
+  matterCommissioningAdaptor,
+  matterControlAdapter, // required for local getValue/setValue
+  matterSubscriptionAdapter, // optional; enables Matter subscription channel
+  matterLocalDiscoveryAdapter, // optional; enables discovery event subscriptions
+  matterVendorId: "0x131B",
 });
+
+// Register the Matter subscription channel with the base SDK (after login)
+await ESPRMMatterBase.initializeMatterSubscription();
+
+// Prefer local Matter updates when both cloud and Matter are available
+ESPRMBase.subscriptionManager?.setGlobalChannelOrder?.([
+  ESPRMMatterBase.MATTER_SUBSCRIPTION_CHANNEL_ID,
+  "notification",
+]);
 
 // Authenticate user via the base SDK
 const authInstance = ESPRMBase.getAuthInstance();
 const user = await authInstance.login("<USERNAME>", "<PASSWORD>");
 ```
+
+Implement adapter contracts in your app layer — see [Adapter Reference](#adapter-reference) for TypeScript interfaces and the published [API documentation](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/).
 
 ### Creating Matter Fabrics
 
@@ -184,10 +210,12 @@ Start the Matter device commissioning process using the high-level `startCommiss
 
 ```javascript
 try {
-  // Prepare fabric for commissioning (ensures fabric details are loaded)
-  const fabric = await user.prepareFabricForMatterCommissioning(
-    await user.getFabricByName({ name: "My Smart Home Fabric" })
-  );
+  const fabric = (
+    await user.getGroups({
+      fabricOnly: true,
+      withFabricDetails: true,
+    })
+  ).groups.find((entry) => entry.name === "My Smart Home Fabric") as ESPRMFabric;
 
   // Start commissioning with QR code or onboarding payload
   const cleanup = await fabric.startCommissioning(
@@ -242,7 +270,7 @@ try {
 
 ### Managing User Certificates
 
-Issue user certificates for Matter fabric access (the CSR is generated automatically via the configured adapter):
+Issue user certificates for Matter fabric access (the CSR is generated automatically via the configured commissioning adaptor):
 
 ```javascript
 try {
@@ -264,33 +292,25 @@ Retrieve fabric information and manage subgroups:
 
 ```javascript
 try {
-  // Get all fabrics for the user
-  const fabricsResponse = await user.getGroupsAndFabrics({
+  // Get Matter fabrics (is_matter groups are returned as ESPRMFabric)
+  const fabricsResponse = await user.getGroups({
+    fabricOnly: true,
     withFabricDetails: true,
     withNodeList: true,
   });
 
-  // Get a specific fabric by name
-  const fabricByName = await user.getFabricByName({
-    name: "My Smart Home Fabric",
-    withNodeList: true,
-    withFabricDetails: true,
-    withMatterNodeList: true,
-  });
+  const fabric = fabricsResponse.groups.find(
+    (entry) => entry.name === "My Smart Home Fabric"
+  ) as ESPRMFabric;
 
-  // Get a specific fabric by ID (alternative to getFabricByName)
-  const fabricById = await user.getFabricById({
-    id: "<FABRIC_ID>",
+  // Or fetch a specific fabric by RainMaker group ID:
+  const fabricById = await user.getFabricById("<FABRIC_GROUP_ID>", {
     withFabricDetails: true,
     withNodeList: true,
   });
 
-  // Prepare fabric for commissioning (ensures all details are loaded)
-  const preparedFabric =
-    await user.prepareFabricForMatterCommissioning(fabricByName);
-
-  // Get Matter node mappings
-  const nodeList = await preparedFabric.getRMMatterNodeList();
+  // Get nodes in the fabric (Matter and RainMaker)
+  const nodes = await fabric.getNodesWithDetails();
 } catch (error) {
   console.error("Fabric management error:", error.message);
 }
@@ -302,15 +322,17 @@ Convert existing RainMaker groups to Matter fabrics:
 
 ```javascript
 try {
-  // Get all groups and fabrics (response separates them into two arrays)
-  const response = await user.getGroupsAndFabrics();
+  // List groups and fabrics via getGroups (Matter entries are ESPRMFabric instances)
+  const response = await user.getGroups({
+    withFabricDetails: true,
+  });
 
-  // response.groups contains regular (non-Matter) groups
-  // response.fabrics contains Matter-enabled fabrics
+  const regularGroups = response.groups.filter((group) => !group.isMatter);
+  const fabrics = response.groups.filter((group) => group.isMatter) as ESPRMFabric[];
 
   // Find a regular group to convert (skip if already a Matter fabric)
-  if (response.groups.length > 0) {
-    const regularGroup = response.groups[0]; // Select any regular group
+  if (regularGroups.length > 0) {
+    const regularGroup = regularGroups[0];
 
     // Convert the group to a Matter fabric
     const matterFabric = await regularGroup.convertToFabric();
@@ -325,10 +347,102 @@ try {
 }
 ```
 
+### Matter Local Control
+
+After configuring `matterControlAdapter`, read and write Matter cluster attributes on device parameters. Transformed node details do not include live attribute values — call `getValue()` to read from the device, or `setValue()` to control it locally.
+
+```javascript
+try {
+  const nodes = await fabric.getNodesWithDetails();
+  const matterNode = nodes.find((n) => n.isMatter);
+
+  const device = matterNode?.devices?.[0];
+  const powerParam = device?.params?.find((p) => p.name === "Power");
+
+  if (powerParam) {
+    // Read current OnOff (or other cluster) value from the Matter device
+    await powerParam.getValue();
+    console.log("Power:", powerParam.value);
+
+    // Write a new value (encoded via cluster registry when configured)
+    await powerParam.setValue(true);
+  }
+} catch (error) {
+  console.error("Matter control failed:", error.message);
+}
+```
+
+Your `matterControlAdapter` must implement `read`, `write`, and optionally `invoke` for command-based parameters. See [`ESPMatterControlAdapterInterface`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/interfaces/services_ESPMatterTransport_ESPMatterControlAdapterInterface.ESPMatterControlAdapterInterface.html) in the API docs.
+
+### Matter Attribute Subscriptions
+
+Real-time parameter updates use the base SDK `subscriptionManager` with the Matter channel registered by `initializeMatterSubscription()`. Provide a `matterSubscriptionAdapter` that bridges your native Matter controller (`subscribeToDevice`, `unsubscribeFromDevice`, etc.).
+
+```javascript
+// After ESPRMMatterBase.configure({ matterSubscriptionAdapter, ... })
+await ESPRMMatterBase.initializeMatterSubscription();
+
+// Optional: resolve fabric ID per RainMaker node ID for multi-fabric apps
+ESPRMMatterBase.getMatterSubscriptionChannel()?.setFabricIdResolver(
+  (nodeId) => "<MATTER_FABRIC_ID>"
+);
+
+// Use the base SDK subscription manager (same API as cloud/notification channels)
+await ESPRMBase.subscriptionManager.subscribeToNode("<NODE_ID>", (update) => {
+  console.log("Update from", update.source, update.payload);
+});
+```
+
+The Matter channel maps cluster reports (OnOff, LevelControl, ColorControl, etc.) into RainMaker-compatible parameter payloads. See [`ESPMatterAdapter`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/interfaces/services_ESPMatterSubscriptionChannel_MatterSubscriptionChannel.ESPMatterAdapter.html) and [`MatterSubscriptionChannel`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/classes/services_ESPMatterSubscriptionChannel_MatterSubscriptionChannel.MatterSubscriptionChannel.html).
+
+### Matter Local Discovery Events
+
+Subscribe to operational Matter discovery on the local network. Configure `matterLocalDiscoveryAdapter` (or use the base SDK `localDiscoveryAdapter` with `_matter._tcp` alongside other service types).
+
+```javascript
+import { ESPRMMatterEventType } from "@espressif/rainmaker-matter-sdk";
+
+const onDiscovered = (event) => {
+  const { matterNodeId, host, port } = event.transportDetails.metadata;
+  console.log("Discovered Matter device:", matterNodeId, host, port);
+};
+
+const onLost = (event) => {
+  console.log("Matter device lost:", event.transportDetails.metadata.matterNodeId);
+};
+
+user.subscribe(ESPRMMatterEventType.matterLocalDiscovery, onDiscovered);
+user.subscribe(ESPRMMatterEventType.matterLocalDiscoveryLost, onLost);
+
+// Remove listeners when done
+user.unsubscribe(ESPRMMatterEventType.matterLocalDiscovery, onDiscovered);
+user.unsubscribe(ESPRMMatterEventType.matterLocalDiscoveryLost, onLost);
+```
+
+Event payloads and adapter contracts are documented under [`ESPRMMatterEventType`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/variables/types_subscription.ESPRMMatterEventType.html) and [`ESPMatterLocalDiscoveryAdapterInterface`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/interfaces/types_io_input.ESPMatterLocalDiscoveryAdapterInterface.html).
+
+## Adapter Reference
+
+Platform apps implement native Matter bridges and pass them into `ESPRMMatterBase.configure()`. The published API reference lists each contract:
+
+| Adapter | Config key | Purpose | API reference |
+| --- | --- | --- | --- |
+| Commissioning | `matterCommissioningAdaptor` | CSR generation, NOC/confirm events, commissioning flow | [`ESPMatterCommissioningAdaptorInterface`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/interfaces/types_io_input.ESPMatterCommissioningAdaptorInterface.html) |
+| Control | `matterControlAdapter` | Local read/write/invoke on Matter clusters | [`ESPMatterControlAdapterInterface`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/interfaces/services_ESPMatterTransport_ESPMatterControlAdapterInterface.ESPMatterControlAdapterInterface.html) |
+| Subscription | `matterSubscriptionAdapter` | Per-node attribute subscriptions for the Matter channel | [`ESPMatterAdapter`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/interfaces/services_ESPMatterSubscriptionChannel_MatterSubscriptionChannel.ESPMatterAdapter.html) |
+| Local discovery | `matterLocalDiscoveryAdapter` | mDNS operational discovery and lost events | [`ESPMatterLocalDiscoveryAdapterInterface`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/interfaces/types_io_input.ESPMatterLocalDiscoveryAdapterInterface.html) |
+
+Additional entry points:
+
+- [`ESPRMMatterBase`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/classes/ESPRMMatterBase.ESPRMMatterBase.html) — `configure()`, `initializeMatterSubscription()`, `MATTER_SUBSCRIPTION_CHANNEL_ID`
+- [`ESPRMMatterDeviceParam`](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/classes/ESPRMMatterDeviceParam.ESPRMMatterDeviceParam.html) — `getValue()`, `setValue()`
+- [Full API index](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/)
+
 ## Resources
 
 - [Changelog](CHANGELOG.md)
-- [API Documentation](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/)
+- [API Documentation](https://espressif.github.io/esp-rainmaker-matter-app-sdk-ts/) (includes [Adapter Reference](#adapter-reference) links above)
+- [RainMaker Base SDK](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk)
 - [Matter Protocol Specification](https://csa-iot.org/all-solutions/matter/)
 - [ESP RainMaker Documentation](https://rainmaker.espressif.com/)
 

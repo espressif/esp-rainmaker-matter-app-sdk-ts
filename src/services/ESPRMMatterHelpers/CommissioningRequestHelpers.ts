@@ -13,26 +13,41 @@ import {
   ESPRMConfirmCommissioningRequest,
   ESPRMConfirmPureMatterNodeRequest,
   ESPRMConfirmRainMakerMatterNodeRequest,
-} from "../../types/input";
+} from "../../types/io/input";
 import {
   ESPRMConfirmCommissioningResponse,
   ESPRMChallengeAuthResult,
   ESPRMConfirmRainMakerMatterNodeResponse,
-} from "../../types/output";
+} from "../../types/io/output";
 import { ESPRMMatterValidationError } from "../../utils/error/ESPRMMatterValidationError";
 import { MatterValidationErrorCodes } from "../../utils/constants";
 
-/**
- * Creates the request data for confirming Matter node commissioning.
- * This helper function constructs the API request payload for basic Matter node confirmation,
- * including the request ID, status, and optional metadata.
- *
- * @param request - The confirmation request parameters
- * @param request.status - The confirmation status ("success" or "failed")
- * @param request.metadata - Optional metadata to associate with the confirmation
- * @param requestId - The unique request identifier from the commissioning request
- * @returns A record representing the formatted request payload for the API call
- */
+function hasMetadata(metadata?: Record<string, unknown>): boolean {
+  return Boolean(metadata && Object.keys(metadata).length > 0);
+}
+
+async function putGroupRequest(
+  groupId: string,
+  data: Record<string, unknown>
+): Promise<Record<string, any>> {
+  return ESPRMAPIManager.authorizeRequest({
+    url: APIEndpoints.USER_GROUP,
+    method: HTTPMethods.PUT,
+    data,
+    params: { group_id: groupId },
+  });
+}
+
+function requireNonEmpty(
+  value: string | undefined,
+  code: (typeof MatterValidationErrorCodes)[keyof typeof MatterValidationErrorCodes]
+): string {
+  if (!value || value.trim() === "") {
+    throw new ESPRMMatterValidationError(code);
+  }
+  return value;
+}
+
 export function createRequestData(
   request: ESPRMConfirmCommissioningRequest,
   requestId: string
@@ -42,28 +57,13 @@ export function createRequestData(
     status: request.status,
   };
 
-  if (request.metadata && Object.keys(request.metadata).length > 0) {
+  if (hasMetadata(request.metadata)) {
     requestData.metadata = request.metadata;
   }
 
   return requestData;
 }
 
-/**
- * Creates the request data for confirming RainMaker + Matter node commissioning.
- * This helper function constructs the API request payload for RainMaker + Matter node confirmation,
- * including challenge response data required for RainMaker cloud integration and device authentication.
- *
- * @param request - The RainMaker + Matter confirmation request parameters
- * @param request.status - The confirmation status ("success" or "failed")
- * @param request.rainmakerNodeId - RainMaker node ID obtained from the device during commissioning
- * @param request.matterNodeId - Matter node ID assigned during the commissioning process
- * @param request.challengeResponse - Challenge response signed by the device's private key
- * @param request.challenge - Optional original challenge that was sent to the device
- * @param request.metadata - Optional metadata to associate with the confirmation
- * @param requestId - The unique request identifier from the commissioning request
- * @returns A record representing the formatted request payload for RainMaker + Matter node API calls
- */
 export function createRainMakerMatterRequestData(
   request: ESPRMConfirmRainMakerMatterNodeRequest,
   requestId: string
@@ -76,16 +76,13 @@ export function createRainMakerMatterRequestData(
     challenge_response: request.challengeResponse,
   };
 
-  const challengeValue =
-    request.challenge && request.challenge.trim() !== ""
-      ? request.challenge
-      : request.challengeResponse;
-
-  if (challengeValue && challengeValue.trim() !== "") {
-    requestData.challenge = challengeValue;
+  const challenge =
+    request.challenge?.trim() || request.challengeResponse?.trim();
+  if (challenge) {
+    requestData.challenge = challenge;
   }
 
-  if (request.metadata && Object.keys(request.metadata).length > 0) {
+  if (hasMetadata(request.metadata)) {
     requestData.metadata = {
       ...request.metadata,
       deviceIdentifier: request.rainmakerNodeId,
@@ -96,35 +93,15 @@ export function createRainMakerMatterRequestData(
   return requestData;
 }
 
-/**
- * Confirms pure Matter node commissioning (local mesh only).
- * @param request - Pure Matter node confirmation request
- * @param request.nodeType - Always "pure_matter" for this interface
- * @param request.status - The confirmation status ("success" or "failed")
- * @param request.metadata - Optional metadata to associate with the confirmation
- * @param requestId - The unique request identifier from the commissioning request
- * @param groupId - The group ID (fabric ID) associated with this commissioning request
- * @returns Promise resolving to basic confirmation response
- * @throws Error if the API call fails
- */
 export async function confirmPureMatterNode(
   request: ESPRMConfirmPureMatterNodeRequest,
   requestId: string,
   groupId: string
 ): Promise<ESPRMConfirmCommissioningResponse> {
-  // Use the existing logic for pure Matter nodes
-  const requestData = createRequestData(request, requestId);
-
-  const requestConfig = {
-    url: APIEndpoints.USER_GROUP,
-    method: HTTPMethods.PUT,
-    data: requestData,
-    params: {
-      group_id: groupId,
-    },
-  };
-
-  const response = await ESPRMAPIManager.authorizeRequest(requestConfig);
+  const response = await putGroupRequest(
+    groupId,
+    createRequestData(request, requestId)
+  );
 
   return {
     status: response.status,
@@ -132,56 +109,20 @@ export async function confirmPureMatterNode(
   };
 }
 
-/**
- * Performs the challenge-response authentication for RainMaker + Matter nodes.
- * Provides cryptographic proof that the device owns the private key corresponding to its CSR.
- *
- * @param request - The challenge authentication request parameters
- * @param request.rainmakerNodeId - RainMaker node ID obtained from the device during commissioning
- * @param request.matterNodeId - Matter node ID assigned during the commissioning process
- * @param request.challengeResponse - Challenge response signed by the device's private key
- * @param request.challenge - Optional original challenge that was sent to the device
- * @param request.status - The confirmation status ("success" or "failed")
- * @param request.metadata - Optional metadata to associate with the authentication
- * @param requestId - The unique request identifier from the commissioning request
- * @param groupId - The group ID (fabric ID) associated with this commissioning request
- * @returns A promise that resolves to the authentication result with device details and timing information
- * @throws ESPRMMatterValidationError if request ID or group ID validation fails
- * @throws Error if the challenge authentication API call fails
- */
 export async function performRainMakerChallengeAuth(
   request: ESPRMConfirmRainMakerMatterNodeRequest,
   requestId: string,
   groupId: string
 ): Promise<ESPRMChallengeAuthResult> {
-  // Validation
-  if (!requestId || requestId.trim() === "") {
-    throw new ESPRMMatterValidationError(
-      MatterValidationErrorCodes.MISSING_REQUEST_ID
-    );
-  }
+  requireNonEmpty(requestId, MatterValidationErrorCodes.MISSING_REQUEST_ID);
+  requireNonEmpty(groupId, MatterValidationErrorCodes.MISSING_GROUP_ID);
 
-  if (!groupId || groupId.trim() === "") {
-    throw new ESPRMMatterValidationError(
-      MatterValidationErrorCodes.MISSING_GROUP_ID
-    );
-  }
+  const response = await putGroupRequest(
+    groupId,
+    createRainMakerMatterRequestData(request, requestId)
+  );
 
-  // Create request data for confirmation with challenge response
-  const requestData = createRainMakerMatterRequestData(request, requestId);
-
-  const requestConfig = {
-    url: APIEndpoints.USER_GROUP,
-    method: HTTPMethods.PUT,
-    data: requestData,
-    params: {
-      group_id: groupId,
-    },
-  };
-
-  const response = await ESPRMAPIManager.authorizeRequest(requestConfig);
-
-  const authResult: ESPRMChallengeAuthResult = {
+  return {
     status: response.status,
     description: response.description,
     isRainmakerNode: response.is_rainmaker_node || false,
@@ -189,51 +130,33 @@ export async function performRainMakerChallengeAuth(
     matterNodeId: request.matterNodeId,
     nodeMetadata: response.node_metadata || {},
   };
-
-  return authResult;
 }
 
-/**
- * Confirms RainMaker + Matter node commissioning (cloud + local mesh).
- * Performs challenge-response authentication to verify device ownership.
- * @param request - RainMaker + Matter node confirmation request
- * @param requestId - The unique request identifier from the commissioning request
- * @param groupId - The group ID (fabric ID) associated with this commissioning request
- * @returns Promise resolving to enhanced confirmation response with RainMaker integration details
- * @throws ESPRMMatterValidationError if required fields are missing
- * @throws Error if the API call fails
- */
 export async function confirmRainMakerMatterNode(
   request: ESPRMConfirmRainMakerMatterNodeRequest,
   requestId: string,
   groupId: string
 ): Promise<ESPRMConfirmRainMakerMatterNodeResponse> {
-  // Additional validation for RainMaker + Matter nodes
-  if (!request.rainmakerNodeId || request.rainmakerNodeId.trim() === "") {
-    throw new ESPRMMatterValidationError(
-      MatterValidationErrorCodes.MISSING_RAINMAKER_NODE_ID
-    );
-  }
+  requireNonEmpty(
+    request.rainmakerNodeId,
+    MatterValidationErrorCodes.MISSING_RAINMAKER_NODE_ID
+  );
+  requireNonEmpty(
+    request.matterNodeId,
+    MatterValidationErrorCodes.MISSING_MATTER_NODE_ID
+  );
+  requireNonEmpty(
+    request.challengeResponse,
+    MatterValidationErrorCodes.MISSING_CHALLENGE_RESPONSE
+  );
 
-  if (!request.matterNodeId || request.matterNodeId.trim() === "") {
-    throw new ESPRMMatterValidationError(
-      MatterValidationErrorCodes.MISSING_MATTER_NODE_ID
-    );
-  }
-
-  if (!request.challengeResponse || request.challengeResponse.trim() === "") {
-    throw new ESPRMMatterValidationError(
-      MatterValidationErrorCodes.MISSING_CHALLENGE_RESPONSE
-    );
-  }
-
-  // Perform challenge authentication
   const authResult = await performRainMakerChallengeAuth(
     request,
     requestId,
     groupId
   );
-  const response: ESPRMConfirmRainMakerMatterNodeResponse = {
+
+  return {
     status: authResult.status,
     description: authResult.description,
     isRainmakerNode: authResult.isRainmakerNode,
@@ -241,6 +164,4 @@ export async function confirmRainMakerMatterNode(
     matterNodeId: authResult.matterNodeId,
     nodeMetadata: authResult.nodeMetadata,
   };
-
-  return response;
 }

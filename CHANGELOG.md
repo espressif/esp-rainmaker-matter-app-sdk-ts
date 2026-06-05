@@ -3,6 +3,44 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v3.0.0]
+
+> Supports [@espressif/rainmaker-base-sdk ^3.0.1](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.1.0)
+
+### Added
+
+- **Matter Metadata in Node Transformation**
+
+  - Matter metadata from API responses is parsed into structured endpoints, clusters, devices, and params.
+  - `MatterNodeRegistry` provides an in-memory lookup table mapping `nodeId`, `matterNodeId`, and `fabricId` for registered Matter nodes.
+
+- **Control & Subscription Adapters**
+
+  - Platform-agnostic control and subscription adapter interfaces for flexible Matter SDK integrations.
+  - Real-time attribute subscriptions through `EventSubscriptionModel` and the Matter subscription adapter.
+
+- **Matter APIs for Fabric, User & Node**
+
+  - Fabric: `getNodesWithDetails` for enriched node data within a fabric.
+  - User: `getGroups`, `getFabricById`, and `getNodeDetails` for unified group, fabric, and node access.
+  - Node: Matter metadata and cluster helpers (`getMatterMetadata`, `hasCluster`, `getServerClusters`, etc.).
+
+- **Device Control**
+
+  - Control Matter devices and read/write attributes via `ESPRMMatterDevice` and `ESPRMMatterDeviceParam`.
+
+- **Cluster Config & Param Building**
+
+  - `registerClusterConfig` to map cluster attributes into RainMaker-compatible params with minimal setup.
+
+### Removed
+
+- **Removed APIs**
+
+  - `ESPRMFabric.getMatterNodes` and `ESPRMFabric.getRMMatterNodeList` — superseded by `getNodesWithDetails`.
+  - `ESPRMUser.getFabricByName`, `ESPRMUser.getGroupsAndFabrics`, and `ESPRMUser.prepareFabricForCommissioning` — superseded by `getGroups`, `getFabricById`, and the consolidated commissioning flow.
+  - Standalone local Matter transport (`ESPMatterLocalTransport`) — Matter device interactions now go through the control and subscription adapters.
+
 ## [v2.0.1]
 
 > Supports [@espressif/rainmaker-base-sdk ^3.0.1](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.0.1)

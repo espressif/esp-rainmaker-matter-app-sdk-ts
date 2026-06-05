@@ -4,10 +4,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export * from "./matter";
-export * from "./matterNode";
-export * from "./input";
-export * from "./output";
-
-// Re-export SDK classes with augmented methods
-export * from "./mainTypes";
+export * from "./fabric";
+export * from "./node";
+export * from "./node/api";
+export * from "./node/stored";
+export * from "./io";
+export {
+  ESPRMMatterEventType,
+  ESPMatterLocalDiscoveryEventData,
+  ESPMatterLocalTransportMetadata,
+} from "./subscription";

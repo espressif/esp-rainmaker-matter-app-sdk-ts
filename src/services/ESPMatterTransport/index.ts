@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// Matter local transport (implements base SDK's ESPTransportInterface)
-export { ESPMatterLocalTransport } from "./ESPMatterLocalTransport";
-
 // Matter control adapter interface (for native implementations)
 export {
   ESPMatterControlAdapterInterface,
   ESPMatterControlResult,
   ESPMatterAttributeReadResult,
+  ESPMatterInitConfig,
+  ESPMatterSubscribeAttribute,
+  ESPMatterAttributeReport,
+  ESPMatterSubscribeResult,
 } from "./ESPMatterControlAdapterInterface";

@@ -9,12 +9,7 @@ import type {
   ESPNodeUpdateData,
   ESPSubscriptionChannelInterface,
 } from "../../types/subscription";
-import {
-  MatterSubscriptionChannelIds,
-  MatterNodeTypes,
-  MatterClusterId,
-  MatterAttributeId,
-} from "../../utils/constants";
+import { MatterSubscriptionChannelIds } from "../../utils/constants";
 
 /**
  * Interface for Matter local control adapter.
@@ -137,10 +132,7 @@ export type FabricIdResolver = (nodeId: string) => Promise<string>;
  * 
  * @example
  * ```typescript
- * const matterChannel = new MatterSubscriptionChannel(
- *   matterAdapter,
- *   (nodeId) => ESPRMMatterBase.getFabricIdForNode(nodeId)
- * );
+ * const matterChannel = new MatterSubscriptionChannel(matterAdapter, fabricIdResolver);
  * await ESPRMBase.subscriptionManager.registerChannel(matterChannel);
  * ESPRMBase.subscriptionManager.setGlobalChannelOrder(["matter", "notification"]);
  * ```
@@ -217,20 +209,39 @@ export class MatterSubscriptionChannel
 
   /**
    * Check if this channel supports a specific node.
-   * Determines Matter capability via node type or metadata.
-   * 
+   *
+   * A node is treated as Matter-capable when it carries concrete evidence the
+   * channel can actually target — i.e. it is constructed as an
+   * {@link ESPRMMatterNode} (canonical `isMatter` marker), or it has a
+   * RainMaker API `metadata.Matter` payload, or it has an explicit Matter
+   * Node ID in metadata.
+   *
+   * The cloud `node_type` field is not consulted on its own because non-Matter
+   * RainMaker nodes can carry stale `node_type` values that incorrectly claim
+   * a Matter channel and produce spurious `no matterNodeId for rmNodeId=…`
+   * warnings on every `subscribeToAllNodes` pass.
+   *
    * @param node - The node to check support for
-   * @returns true if the node has Matter capability
+   * @returns true if the node has actionable Matter capability
    */
   supportsNode(node: ESPRMNode): boolean {
-    const isMatterType =
-      node.type === MatterNodeTypes.PURE_MATTER ||
-      node.type === MatterNodeTypes.RAINMAKER_MATTER;
-    const hasMatterMetadata = !!(
-      node.metadata?.matter_node_id || node.metadata?.matterNodeId
-    );
+    if ((node as { isMatter?: boolean }).isMatter === true) {
+      return true;
+    }
 
-    return isMatterType || hasMatterMetadata;
+    const metadata = node.metadata as
+      | {
+          Matter?: unknown;
+          matter_node_id?: unknown;
+          matterNodeId?: unknown;
+        }
+      | undefined;
+
+    return Boolean(
+      metadata?.Matter ||
+        metadata?.matter_node_id ||
+        metadata?.matterNodeId
+    );
   }
 
   /**
@@ -408,30 +419,30 @@ export class MatterSubscriptionChannel
     const params: Record<string, any> = {};
 
     switch (clusterId) {
-      case MatterClusterId.ON_OFF:
-        if (attributeId === MatterAttributeId.ON_OFF) {
+      case 6: // OnOff
+        if (attributeId === 0) {
           params["Power"] = value;
         }
         break;
 
-      case MatterClusterId.LEVEL_CONTROL:
-        if (attributeId === MatterAttributeId.CURRENT_LEVEL) {
+      case 8: // LevelControl
+        if (attributeId === 0) {
           params["Brightness"] = Math.round((value / 254) * 100);
         }
         break;
 
-      case MatterClusterId.COLOR_CONTROL:
-        if (attributeId === MatterAttributeId.CURRENT_HUE) {
+      case 768: // ColorControl
+        if (attributeId === 0) {
           params["Hue"] = Math.round((value / 254) * 360);
-        } else if (attributeId === MatterAttributeId.CURRENT_SATURATION) {
+        } else if (attributeId === 1) {
           params["Saturation"] = Math.round((value / 254) * 100);
-        } else if (attributeId === MatterAttributeId.COLOR_TEMPERATURE_MIREDS) {
+        } else if (attributeId === 7) {
           params["CCT"] = value;
         }
         break;
 
-      case MatterClusterId.TEMPERATURE_MEASUREMENT:
-        if (attributeId === MatterAttributeId.MEASURED_VALUE) {
+      case 1026: // TemperatureMeasurement
+        if (attributeId === 0) {
           params["Temperature"] = value / 100;
         }
         break;

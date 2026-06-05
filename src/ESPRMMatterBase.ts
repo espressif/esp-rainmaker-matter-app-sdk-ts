@@ -4,14 +4,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ESPRMBase, ESPTransportMode, ESPRMUser } from "@espressif/rainmaker-base-sdk";
+import { ESPRMBase } from "@espressif/rainmaker-base-sdk";
 import {
   ESPRMMatterBaseConfig,
-  ESPMatterAdapterInterface,
-} from "./types/input";
+  ESPMatterCommissioningAdaptorInterface,
+  ESPMatterLocalDiscoveryAdapterInterface,
+} from "./types/io/input";
 import { ESPMatterControlAdapterInterface } from "./services/ESPMatterTransport/ESPMatterControlAdapterInterface";
 import { ESPRMMatterValidationError } from "./utils/error/ESPRMMatterValidationError";
 import { MatterValidationErrorCodes, MatterSubscriptionChannelIds } from "./utils/constants";
+import { registerClusterConfig } from "./config/clusterRegistry";
 import { MatterSubscriptionChannel, type ESPMatterAdapter as ESPMatterSubscriptionAdapter } from "./services/ESPMatterSubscriptionChannel";
 
 /**
@@ -21,11 +23,11 @@ import { MatterSubscriptionChannel, type ESPMatterAdapter as ESPMatterSubscripti
  */
 export class ESPRMMatterBase extends ESPRMBase {
   /**
-   * Matter adapter for the SDK.
-   * This adapter handles Matter specific operations and provides
+   * Matter commissioning adaptor for the SDK.
+   * This adaptor handles Matter commissioning operations and provides
    * the interface between the SDK and the native Matter implementation.
    */
-  static ESPMatterAdapter: ESPMatterAdapterInterface;
+  static ESPMatterCommissioningAdaptor: ESPMatterCommissioningAdaptorInterface;
 
   /**
    * Matter control adapter for the SDK.
@@ -42,6 +44,12 @@ export class ESPRMMatterBase extends ESPRMBase {
   static ESPMatterSubscriptionAdapter?: ESPMatterSubscriptionAdapter;
 
   /**
+   * Matter local discovery adapter for operational service discovery/lost events.
+   * Optional - used by ESPRMUser discovery subscriptions.
+   */
+  static ESPMatterLocalDiscoveryAdapter?: ESPMatterLocalDiscoveryAdapterInterface;
+
+  /**
    * Matter subscription channel instance.
    * Created when Matter subscription adapter is configured.
    */
@@ -54,12 +62,6 @@ export class ESPRMMatterBase extends ESPRMBase {
   static matterVendorId: string;
 
   /**
-   * The transport key used for Matter local control.
-   * This key is added to transportOrder and used in availableTransports/customTransportManagers.
-   */
-  static readonly MATTER_LOCAL_TRANSPORT_KEY = "matter_local";
-
-  /**
    * The subscription channel ID used for Matter local attribute subscriptions.
    * This ID identifies the "matter" entry in the subscription channel order.
    */
@@ -69,9 +71,6 @@ export class ESPRMMatterBase extends ESPRMBase {
    * Configures the ESPRMMatterBase instance with the specified configuration.
    * Extends the base SDK configuration with Matter-specific adapters.
    * Validates the configuration and initialises necessary services including Matter adapters.
-   * 
-   * Automatically configures transport order to include Matter local transport:
-   * ["matter_local", "local", "cloud"]
    *
    * @param config - The configuration object for the ESPRMMatterBase, extending ESPRMBaseConfig.
    * @throws {ESPConfigError} If the configuration is invalid.
@@ -81,6 +80,9 @@ export class ESPRMMatterBase extends ESPRMBase {
     // First configure the base SDK with all standard adapters
     super.configure(config);
 
+    (ESPRMMatterBase as unknown as { _config: ESPRMMatterBaseConfig })._config =
+      config;
+
     // Validate and configure Matter vendor ID (required)
     if (!config.matterVendorId || config.matterVendorId.trim() === "") {
       throw new ESPRMMatterValidationError(
@@ -89,8 +91,8 @@ export class ESPRMMatterBase extends ESPRMBase {
     }
     ESPRMMatterBase.matterVendorId = config.matterVendorId;
 
-    if (config.matterAdapter) {
-      ESPRMMatterBase.ESPMatterAdapter = config.matterAdapter;
+    if (config.matterCommissioningAdaptor) {
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = config.matterCommissioningAdaptor;
     }
 
     if (config.matterControlAdapter) {
@@ -101,18 +103,18 @@ export class ESPRMMatterBase extends ESPRMBase {
       ESPRMMatterBase.ESPMatterSubscriptionAdapter = config.matterSubscriptionAdapter;
 
       ESPRMMatterBase.matterSubscriptionChannel = new MatterSubscriptionChannel(
-        config.matterSubscriptionAdapter,
-        (nodeId: string) => ESPRMMatterBase.getFabricIdForNode(nodeId)
+        config.matterSubscriptionAdapter
       );
     }
 
-    // Bypass setTransportOrder validation - matter_local is a custom transport key
-    // not in the base SDK's ESPTransportMode enum
-    (ESPRMBase as any).transportOrder = [
-      ESPRMMatterBase.MATTER_LOCAL_TRANSPORT_KEY,
-      ESPTransportMode.local,
-      ESPTransportMode.cloud,
-    ];
+    if (config.matterLocalDiscoveryAdapter) {
+      ESPRMMatterBase.ESPMatterLocalDiscoveryAdapter =
+        config.matterLocalDiscoveryAdapter;
+    }
+
+    if (config.clusterConfig) {
+      registerClusterConfig(config.clusterConfig);
+    }
   }
 
   /**
@@ -157,46 +159,6 @@ export class ESPRMMatterBase extends ESPRMBase {
    */
   public static getMatterSubscriptionChannel(): MatterSubscriptionChannel | undefined {
     return ESPRMMatterBase.matterSubscriptionChannel;
-  }
-
-  /**
-   * Get the fabric ID for a specific node.
-   * This looks up the node's fabric from the user's groups and fabrics.
-   * 
-   * @param nodeId - The node ID to get fabric ID for
-   * @returns Promise that resolves to the fabric ID
-   * @throws Error if node is not found or doesn't belong to a Matter fabric
-   */
-  public static async getFabricIdForNode(nodeId: string): Promise<string> {
-    const user = await ESPRMMatterBase.getAuthInstance().getLoggedInUser() as ESPRMUser;
-
-    if (!user) {
-      throw new Error("No logged in user found");
-    }
-
-    let response = await user.getGroupsAndFabrics({
-      withNodeList: true,
-    });
-
-    for (const fabric of response.fabrics) {
-      if (fabric.nodes?.includes(nodeId) && fabric.fabricId) {
-        return fabric.fabricId;
-      }
-    }
-
-    while (response.hasNext && response.fetchNext) {
-      response = await response.fetchNext();
-
-      for (const fabric of response.fabrics) {
-        if (fabric.nodes?.includes(nodeId) && fabric.fabricId) {
-          return fabric.fabricId;
-        }
-      }
-    }
-
-    throw new Error(
-      `Node ${nodeId} is not found in any Matter fabric or fabric ID is not available.`
-    );
   }
 
 }

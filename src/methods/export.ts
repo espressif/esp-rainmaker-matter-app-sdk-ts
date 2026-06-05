@@ -7,5 +7,8 @@
 import "./ESPRMUser";
 import "./ESPRMGroup";
 import "./ESPRMFabric";
+import "./ESPRMMatterDevice";
+import "./ESPRMMatterDeviceParam";
+import "./ESPRMService";
 import "./ESPRMMatterCommissioningRequest";
 import "./ESPRMMatterNode";
