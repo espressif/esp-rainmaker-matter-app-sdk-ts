@@ -4,103 +4,72 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ESPRMMatterClusterId } from "../../types/matterNode";
+export interface ESPMatterInitConfig {
+  fabricId: string;
+  groupId: string;
+  rootCa?: string;
+  ipk?: string;
+  groupCatIdOperate?: string;
+}
 
-interface ESPMatterControlResult {
+export interface ESPMatterControlResult {
   success: boolean;
   error?: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
 }
 
-interface ESPMatterAttributeReadResult extends ESPMatterControlResult {
-  value?: any;
+export interface ESPMatterAttributeReadResult extends ESPMatterControlResult {
+  value?: unknown;
 }
 
-/** Native bridge: OnOff (6), LevelControl (8), ColorControl (768). One controller per fabric. */
-interface ESPMatterControlAdapterInterface {
-  turnOn(matterNodeId: string, endpoint: number): Promise<ESPMatterControlResult>;
-  turnOff(matterNodeId: string, endpoint: number): Promise<ESPMatterControlResult>;
-  toggle(matterNodeId: string, endpoint: number): Promise<ESPMatterControlResult>;
-  getOnOffState(
-    matterNodeId: string,
-    endpoint: number
-  ): Promise<ESPMatterAttributeReadResult>;
+export interface ESPMatterSubscribeAttribute {
+  endpoint: number;
+  clusterId: number;
+  attributeId: number;
+}
 
-  setLevel(
+export interface ESPMatterAttributeReport {
+  endpoint: number;
+  clusterId: number;
+  attributeId: number;
+  value: unknown;
+}
+
+export interface ESPMatterSubscribeResult extends ESPMatterControlResult {
+  unsubscribe?: () => void;
+}
+
+/** Native Matter control bridge — one controller per fabric. */
+export interface ESPMatterControlAdapterInterface {
+  init?(config: ESPMatterInitConfig): Promise<ESPMatterControlResult>;
+  shutdown?(): Promise<ESPMatterControlResult>;
+
+  read(
     matterNodeId: string,
     endpoint: number,
-    level: number,
-    transitionTime?: number
-  ): Promise<ESPMatterControlResult>;
-
-  getLevel(
-    matterNodeId: string,
-    endpoint: number
-  ): Promise<ESPMatterAttributeReadResult>;
-
-  setHueSaturation(
-    matterNodeId: string,
-    endpoint: number,
-    hue: number,
-    saturation: number,
-    transitionTime?: number
-  ): Promise<ESPMatterControlResult>;
-
-  setColorTemperature(
-    matterNodeId: string,
-    endpoint: number,
-    colorTemperatureMireds: number,
-    transitionTime?: number
-  ): Promise<ESPMatterControlResult>;
-
-  getColorState(
-    matterNodeId: string,
-    endpoint: number
-  ): Promise<ESPMatterAttributeReadResult>;
-
-  readAttribute(
-    matterNodeId: string,
-    endpoint: number,
-    clusterId: ESPRMMatterClusterId | number,
+    clusterId: number,
     attributeId: number
   ): Promise<ESPMatterAttributeReadResult>;
 
-  writeAttribute(
+  write(
     matterNodeId: string,
     endpoint: number,
-    clusterId: ESPRMMatterClusterId | number,
+    clusterId: number,
     attributeId: number,
-    value: any
+    value: unknown
   ): Promise<ESPMatterControlResult>;
 
-  invokeCommand(
+  invoke(
     matterNodeId: string,
     endpoint: number,
-    clusterId: ESPRMMatterClusterId | number,
+    clusterId: number,
     commandId: number,
-    payload?: Record<string, any>
+    payload?: Record<string, unknown>
   ): Promise<ESPMatterControlResult>;
 
-  // ==========================================================================
-  // CONNECTION MANAGEMENT
-  // ==========================================================================
-
-  isConnected(matterNodeId: string): Promise<boolean>;
-  connect(matterNodeId: string): Promise<ESPMatterControlResult>;
-  subscribeToLightAttributes(
+  subscribe(
     matterNodeId: string,
-    endpoint: number
-  ): Promise<ESPMatterControlResult>;
-  unsubscribeFromDevice(matterNodeId: string): Promise<ESPMatterControlResult>;
-  onAttributeUpdate(
-    matterNodeId: string,
-    callback: (event: { paramName: string; value: any }) => void
-  ): () => void;
+    attributes: ESPMatterSubscribeAttribute[],
+    callback: (report: ESPMatterAttributeReport) => void
+  ): Promise<ESPMatterSubscribeResult>;
 }
-
-export {
-  ESPMatterControlAdapterInterface,
-  ESPMatterControlResult,
-  ESPMatterAttributeReadResult,
-};
-

@@ -6,10 +6,11 @@
 
 import { ESPRMGroup, ESPRMUser } from "@espressif/rainmaker-base-sdk";
 import { ESPRMFabric } from "../../src/ESPRMFabric";
-import "../../src/methods/ESPRMGroup/convertToFabric";
+import "../../src/methods/ESPRMGroup/ConvertToFabric";
 import { configureAuthInstance } from "../utils/configureAuthInstance";
+import { describeIntegration } from "../utils/integrationTest";
 
-describe("[Unit Test]: ESPRMGroup - convertToFabric()", () => {
+describeIntegration("[Unit Test]: ESPRMGroup - convertToFabric()", () => {
   let esprmUser: ESPRMUser;
   let testGroup: ESPRMGroup;
 

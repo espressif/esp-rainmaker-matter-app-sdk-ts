@@ -6,12 +6,13 @@
 
 import { ESPRMUser, ESPRMAPIManager } from "@espressif/rainmaker-base-sdk";
 import { ESPRMFabric } from "../../src/ESPRMFabric";
-import "../../src/methods/ESPRMFabric/getFabricDetails";
-import "../../src/methods/ESPRMUser/createFabric";
-import "../../src/methods/ESPRMGroup/convertToFabric";
+import "../../src/methods/ESPRMFabric/GetFabricDetails";
+import "../../src/methods/ESPRMUser/CreateFabric";
+import "../../src/methods/ESPRMGroup/ConvertToFabric";
 import { configureAuthInstance } from "../utils/configureAuthInstance";
+import { describeIntegration } from "../utils/integrationTest";
 
-describe("[Unit Test]: ESPRMFabric - getFabricDetails()", () => {
+describeIntegration("[Unit Test]: ESPRMFabric - getFabricDetails()", () => {
   let esprmUser: ESPRMUser;
   let testFabrics: ESPRMFabric[] = [];
   let createdGroups: any[] = [];

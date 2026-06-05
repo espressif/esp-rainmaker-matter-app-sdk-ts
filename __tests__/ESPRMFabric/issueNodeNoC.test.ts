@@ -8,16 +8,17 @@ import { ESPRMUser, ESPRMAPIManager } from "@espressif/rainmaker-base-sdk";
 import { ESPRMFabric } from "../../src/ESPRMFabric";
 import { ESPRMMatterCommissioningRequest } from "../../src/ESPRMMatterCommissioningRequest";
 import { ESPRMMatterBase } from "../../src/ESPRMMatterBase";
-import { ESPMatterAdapterInterface } from "../../src/types/input";
-import "../../src/methods/ESPRMFabric/issueNodeNoC";
-import "../../src/methods/ESPRMFabric/getFabricDetails";
-import "../../src/methods/ESPRMUser/createFabric";
-import "../../src/methods/ESPRMGroup/convertToFabric";
-import "../../src/methods/ESPRMMatterCommissioningRequest/confirmMatterNodeCommissioning";
+import { ESPMatterCommissioningAdaptorInterface } from "../../src/types/io/input";
+import "../../src/methods/ESPRMFabric/IssueNodeNoC";
+import "../../src/methods/ESPRMFabric/GetFabricDetails";
+import "../../src/methods/ESPRMUser/CreateFabric";
+import "../../src/methods/ESPRMGroup/ConvertToFabric";
+import "../../src/methods/ESPRMMatterCommissioningRequest/ConfirmMatterNodeCommissioning";
 import { configureAuthInstance } from "../utils/configureAuthInstance";
 import { matterValidationErrorMessages } from "../../src/utils/error/errorMessages";
+import { describeIntegration } from "../utils/integrationTest";
 
-describe("[Unit Test]: ESPRMFabric - issueNodeNoC() with Mocked API", () => {
+describeIntegration("[Unit Test]: ESPRMFabric - issueNodeNoC() with Mocked API", () => {
   let esprmUser: ESPRMUser;
   let testFabric: ESPRMFabric;
 
@@ -149,8 +150,8 @@ describe("[Unit Test]: ESPRMFabric - issueNodeNoC() with Mocked API", () => {
 
   // Mock API setup
   let originalAuthorizeRequest: any;
-  let originalAdapter: ESPMatterAdapterInterface;
-  let mockAdapter: ESPMatterAdapterInterface;
+  let originalAdapter: ESPMatterCommissioningAdaptorInterface;
+  let mockAdapter: ESPMatterCommissioningAdaptorInterface;
 
   beforeAll(async () => {
     // Configure authentication instance and login
@@ -161,7 +162,7 @@ describe("[Unit Test]: ESPRMFabric - issueNodeNoC() with Mocked API", () => {
   beforeEach(() => {
     // Store original methods for mocking
     originalAuthorizeRequest = (ESPRMAPIManager as any).authorizeRequest;
-    originalAdapter = ESPRMMatterBase.ESPMatterAdapter;
+    originalAdapter = ESPRMMatterBase.ESPMatterCommissioningAdaptor;
 
     // Set up mock adapter
     mockAdapter = {
@@ -169,13 +170,13 @@ describe("[Unit Test]: ESPRMFabric - issueNodeNoC() with Mocked API", () => {
       startEcosystemCommissioning: jest.fn(),
       postMessage: jest.fn().mockResolvedValue(undefined),
     };
-    ESPRMMatterBase.ESPMatterAdapter = (mockAdapter);
+    ESPRMMatterBase.ESPMatterCommissioningAdaptor = (mockAdapter);
   });
 
   afterEach(async () => {
     // Restore original methods
     (ESPRMAPIManager as any).authorizeRequest = originalAuthorizeRequest;
-    ESPRMMatterBase.ESPMatterAdapter = (originalAdapter);
+    ESPRMMatterBase.ESPMatterCommissioningAdaptor = (originalAdapter);
 
     // Cleanup test resources
     await cleanupTestResources();
@@ -212,7 +213,7 @@ describe("[Unit Test]: ESPRMFabric - issueNodeNoC() with Mocked API", () => {
       testFabric = await createTestFabric();
 
       // Remove adapter
-      ESPRMMatterBase.ESPMatterAdapter = (undefined as any);
+      ESPRMMatterBase.ESPMatterCommissioningAdaptor = (undefined as any);
 
       // Mock API response (should not be reached)
       (ESPRMAPIManager as any).authorizeRequest = jest.fn().mockResolvedValue({
@@ -225,7 +226,7 @@ describe("[Unit Test]: ESPRMFabric - issueNodeNoC() with Mocked API", () => {
         testFabric.issueNodeNoC({
           csr: mockDeviceCSR,
         })
-      ).rejects.toThrow(matterValidationErrorMessages.MISSING_MATTER_ADAPTER);
+      ).rejects.toThrow(matterValidationErrorMessages.MISSING_MATTER_COMMISSIONING_ADAPTOR);
     }, 30000);
 
     test("should throw error when CSR is not provided", async () => {

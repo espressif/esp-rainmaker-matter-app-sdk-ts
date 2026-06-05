@@ -1,0 +1,45 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Espressif Systems (Shanghai) CO LTD
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { ESPRMNode, transformNodesResponse } from "@espressif/rainmaker-base-sdk";
+import { ESPRMMatterNode } from "../../../ESPRMMatterNode";
+import { mapNodeDetails } from "./TransformNode";
+
+/** Builds {@link ESPRMNode} / {@link ESPRMMatterNode} instances from group API `node_details`.
+ *
+ * @param nodeDetailsList - The list of node details to transform.
+ * @returns The list of transformed nodes.
+ *
+ * @example
+ * const nodeDetailsList = [
+ *   {
+ *     node_id: "123",
+ *     metadata: {...},
+ *     is_matter: true,
+ *     node_type: "pure_matter",
+ *   },
+ *   {
+ *     id: "456",
+ *     node_type: "rainmaker",
+ *     node_config: {...}
+ *   },
+ * ];
+ * const nodes = transformGroupNodes(nodeDetailsList);
+ * console.log(nodes);
+ * // [ESPRMMatterNode, ESPRMNode]
+ *
+ */
+export function transformGroupNodes(
+  nodeDetailsList: Record<string, unknown>[]
+): (ESPRMNode | ESPRMMatterNode)[] {
+  return mapNodeDetails(nodeDetailsList, {
+    matter: (node) => ESPRMMatterNode.fromMatterMetaData(node),
+    rainmaker: (node) => {
+      const nodes = transformNodesResponse({ node_details: [node] }, true);
+      return nodes.length > 0 ? new ESPRMNode(nodes[0]) : undefined;
+    },
+  });
+}

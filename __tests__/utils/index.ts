@@ -6,3 +6,4 @@
 
 export * from "./configureAuthInstance";
 export * from "./customStorage";
+export * from "./integrationTest";
