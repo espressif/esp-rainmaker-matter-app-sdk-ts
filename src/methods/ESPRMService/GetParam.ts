@@ -5,14 +5,15 @@
  */
 
 import { ESPRMService, ESPRMServiceParam } from "@espressif/rainmaker-base-sdk";
-import { ESPRMMatterBase } from "../../ESPRMMatterBase";
 import { ESPRMMatterNode } from "../../ESPRMMatterNode";
 import { MatterDeviceParamFields } from "../../services/ESPRMMatterHelpers/TransformMatterNodeDetails/MatterParamCommon";
+import { executeMatterControl } from "../../services/ESPMatterTransport";
+import { MatterControlOperations } from "../../utils/constants";
 
 declare module "@espressif/rainmaker-base-sdk/ESPRMService" {
   interface ESPRMService {
     /**
-     * Returns a Matter service param with a live value from the control adapter.
+     * Returns a Matter service param with a live value from the transport delegate.
      */
     getParam(type: string): Promise<ESPRMServiceParam | undefined>;
   }
@@ -39,24 +40,16 @@ ESPRMService.prototype.getParam = async function (
     return param;
   }
 
-  const adapter = ESPRMMatterBase.ESPMatterControlAdapter;
-  if (!adapter) {
-    throw new Error(
-      "Matter control adapter not configured. Pass matterControlAdapter in ESPRMMatterBase.configure()."
-    );
-  }
-
-  const result = await adapter.read(
+  const result = await executeMatterControl(node, {
+    operation: MatterControlOperations.READ,
     matterNodeId,
     endpointId,
     clusterId,
-    0
-  );
-  if (!result.success) {
-    throw new Error(result.error ?? "Matter attribute read failed");
-  }
+    attributeId: 0,
+  });
 
-  param.value = result.value;
+  const readResult = result as { value?: unknown } | null;
+  param.value = readResult?.value;
 
   return param;
 };

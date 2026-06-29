@@ -91,7 +91,7 @@ function buildDiscoveryEventData(
     host: payload.host,
     port: payload.port,
     transportDetails: {
-      type: ESPMatterTransportMode.matter,
+      type: ESPMatterTransportMode.matter_local,
       metadata: {
         host: payload.host,
         port: payload.port,
@@ -108,38 +108,19 @@ function applyNodeLocalTransport(
   node: ESPRMMatterNode,
   discoveryData: ESPMatterLocalDiscoveryEventData
 ): void {
-  const nodeWithTransport = node as ESPRMMatterNode & {
-    availableTransports?: Record<string, unknown>;
-    transportOrder?: string[];
-  };
-
-  if (!nodeWithTransport.availableTransports) {
-    nodeWithTransport.availableTransports = {};
+  if (!node.availableTransports) {
+    node.availableTransports = {};
   }
 
-  nodeWithTransport.availableTransports[ESPMatterTransportMode.matter] =
+  node.availableTransports[ESPMatterTransportMode.matter_local] =
     discoveryData.transportDetails;
-
-  const transportOrder = Array.isArray(nodeWithTransport.transportOrder)
-    ? nodeWithTransport.transportOrder
-    : [];
-
-  if (!transportOrder.includes(ESPMatterTransportMode.matter)) {
-    nodeWithTransport.transportOrder = [
-      ...transportOrder,
-      ESPMatterTransportMode.matter,
-    ];
-  }
 
   node.isLocallyReachable = true;
 }
 
 function clearNodeLocalTransport(node: ESPRMMatterNode): void {
-  const nodeWithTransport = node as ESPRMMatterNode & {
-    availableTransports?: Record<string, unknown>;
-  };
-  if (nodeWithTransport.availableTransports) {
-    delete nodeWithTransport.availableTransports[ESPMatterTransportMode.matter];
+  if (node.availableTransports) {
+    delete node.availableTransports[ESPMatterTransportMode.matter_local];
   }
   node.isLocallyReachable = false;
 }

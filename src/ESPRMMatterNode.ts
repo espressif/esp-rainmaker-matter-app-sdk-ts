@@ -25,6 +25,7 @@ import {
   buildMatterEndpoints,
   parseMatterNodeType,
 } from "./utils/matterNodeUtils";
+import { DEFAULT_MATTER_TRANSPORT_ORDER } from "./utils/constants";
 
 export class ESPRMMatterNode extends ESPRMNode implements ESPRMMatterNodeInterface {
   matterNodeId?: string;
@@ -64,6 +65,9 @@ export class ESPRMMatterNode extends ESPRMNode implements ESPRMMatterNodeInterfa
     if (nodeConfig !== null) {
       transformMatterNodeDevices(this, matterMeta);
     }
+
+    this.transportOrder = [...DEFAULT_MATTER_TRANSPORT_ORDER];
+    this.availableTransports = {};
 
     this.subscriptionConfig = {
       channelOrder: [ESPRMMatterBase.MATTER_SUBSCRIPTION_CHANNEL_ID],
