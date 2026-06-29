@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+export const MATTER_CONTROLLER_DEVICE_TYPE = "esp.device.matter-controller";
+
 /**
  * An object containing error codes related to Matter validation issues.
  *
