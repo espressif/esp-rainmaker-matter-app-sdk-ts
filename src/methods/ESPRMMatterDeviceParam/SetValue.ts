@@ -54,6 +54,7 @@ ESPRMMatterDeviceParam.prototype.setValue = async function (
     commandId,
     value: writeValue,
     invokePayload,
+    attributeType: shouldInvoke ? undefined : this.dataType,
   });
 
   this.value = value;

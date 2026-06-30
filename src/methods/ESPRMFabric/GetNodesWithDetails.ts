@@ -42,11 +42,11 @@ ESPRMFabric.prototype.getNodesWithDetails = async function (): Promise<
     | Record<string, unknown>[]
     | undefined;
 
-  if (!nodeDetails?.length) {
+  const nodes = transformGroupNodes(nodeDetails ?? [], this.id);
+  if (!nodes.length) {
     return [];
   }
 
-  const nodes = transformGroupNodes(nodeDetails);
   registerMatterNodes(nodes);
   return nodes;
 };

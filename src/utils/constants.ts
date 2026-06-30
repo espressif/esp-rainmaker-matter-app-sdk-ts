@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export const MATTER_CONTROLLER_DEVICE_TYPE = "esp.device.matter-controller";
+export const MATTER_CONTROLLER_DEVICE_TYPE = ["esp.device.matter-controller", "matter-controller"];
 
 /**
  * An object containing error codes related to Matter validation issues.
@@ -82,14 +82,56 @@ export const MatterControlErrorCodes = {
   UNSUPPORTED_OPERATION: "UNSUPPORTED_OPERATION",
   /** Adapter returned success: false without a specific error message. */
   OPERATION_FAILED: "OPERATION_FAILED",
+  /** matter_controller metadata is missing controllerNodeId. */
+  MISSING_CONTROLLER_TRANSPORT: "MISSING_CONTROLLER_TRANSPORT",
+  /** No logged-in RainMaker user available for matter_controller cmd-resp. */
+  MISSING_USER_SESSION: "MISSING_USER_SESSION",
+  /** Command-response create/poll failed or returned a terminal failure status. */
+  CMD_RESP_OPERATION_FAILED: "CMD_RESP_OPERATION_FAILED",
+  /** Timed out waiting for the controller command-response result. */
+  CMD_RESP_POLL_TIMEOUT: "CMD_RESP_POLL_TIMEOUT",
+  /** Matter Structure TLV payload is malformed or incomplete. */
+  INVALID_MATTER_STRUCTURE: "INVALID_MATTER_STRUCTURE",
 } as const;
 
-/** Matter control operation kinds used by the transport dispatcher. */
+/** Matter local control operation types (read / write / invoke). */
 export const MatterControlOperations = {
   READ: "read",
   WRITE: "write",
   INVOKE: "invoke",
 } as const;
+
+/**
+ * RainMaker custom command ids for Matter controller cmd-resp
+ * (CLI `create_cmd_request` / Original REST APIs).
+ */
+export const MatterControllerCmdIds = {
+  INVOKE: 4352,
+  WRITE: 4353,
+  READ: 4354,
+} as const;
+
+/** Defaults for matter_controller command-response create + poll. */
+export const MatterControllerCmdRespDefaults = {
+  /** Matches CLI `--timeout 60` examples. */
+  TIMEOUT_SECONDS: 60,
+  /** Poll interval while status is requested / in_progress. */
+  POLL_INTERVAL_MS: 500,
+} as const;
+
+/** Cmd-resp request statuses that mean the operation is still pending. */
+export const MatterControllerCmdRespPendingStatuses = [
+  "requested",
+  "in_progress",
+] as const;
+
+/** Cmd-resp request statuses that mean the operation failed. */
+export const MatterControllerCmdRespFailureStatuses = [
+  "failure",
+  "timed_out",
+  "cancelled",
+  "overridden",
+] as const;
 
 /** Success messages for Matter local control write/invoke. */
 export const MatterControlSuccessMessages = {

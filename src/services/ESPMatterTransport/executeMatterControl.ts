@@ -22,7 +22,8 @@ import type {
   MatterControlReadResult,
   MatterControlResult,
 } from "../../types/io/output";
-import { matterLocalControllerHandler } from "./MatterLocalControllerHandler";
+import { matterLocalControlHandler } from "./matterLocalControlHandler";
+import { matterControllerControlHandler } from "./matterControllerControlHandler";
 
 /**
  * SDK-provided handlers keyed by transport mode (e.g. `matter_local`).
@@ -31,7 +32,8 @@ import { matterLocalControllerHandler } from "./MatterLocalControllerHandler";
  * additional built-in transports.
  */
 const matterTransportHandlers: Record<string, MatterTransportHandler> = {
-  [ESPMatterTransportMode.matter_local]: matterLocalControllerHandler,
+  [ESPMatterTransportMode.matter_local]: matterLocalControlHandler,
+  [ESPMatterTransportMode.matter_controller]: matterControllerControlHandler,
 };
 
 /**

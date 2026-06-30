@@ -13,7 +13,8 @@ function toGroupNodeDetails(
   group: Record<string, unknown>
 ): ESPRMGroupInterface["nodeDetails"] {
   const nodeDetails = transformGroupNodes(
-    (group.node_details as Record<string, unknown>[]) ?? []
+    (group.node_details as Record<string, unknown>[]) ?? [],
+    group.group_id as string
   );
 
   return nodeDetails.length > 0 ? nodeDetails : undefined;
