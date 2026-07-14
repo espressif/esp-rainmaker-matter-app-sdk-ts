@@ -113,14 +113,14 @@ function normalizeCallbacks(input: ESPRMEventCallbackInput): ESPRMEventCallback[
  * ```
  */
 function addEventCallbacks(
-  user: ESPRMUser,
+  _user: ESPRMUser,
   event: string,
   callbackInput: ESPRMEventCallbackInput
 ): void {
-  if (!user.eventCallbacks[event]) {
-    user.eventCallbacks[event] = [];
+  if (!ESPRMUser.eventCallbacks[event]) {
+    ESPRMUser.eventCallbacks[event] = [];
   }
-  user.eventCallbacks[event].push(...normalizeCallbacks(callbackInput));
+  ESPRMUser.eventCallbacks[event].push(...normalizeCallbacks(callbackInput));
 }
 
 /**
@@ -128,14 +128,14 @@ function addEventCallbacks(
  * Other callbacks for the same event remain registered.
  */
 function removeEventCallback(
-  user: ESPRMUser,
+  _user: ESPRMUser,
   event: string,
   callback: ESPRMEventCallback
 ): void {
-  if (!user.eventCallbacks[event]) {
+  if (!ESPRMUser.eventCallbacks[event]) {
     return;
   }
-  user.eventCallbacks[event] = user.eventCallbacks[event].filter(
+  ESPRMUser.eventCallbacks[event] = ESPRMUser.eventCallbacks[event].filter(
     (registeredCallback) => registeredCallback !== callback
   );
 }
@@ -145,8 +145,8 @@ function removeEventCallback(
  *
  * This is used by unsubscribe/removeAll flows to decide teardown strategy.
  */
-function getCallbackCount(user: ESPRMUser, event: string): number {
-  return user.eventCallbacks[event]?.length ?? 0;
+function getCallbackCount(_user: ESPRMUser, event: string): number {
+  return ESPRMUser.eventCallbacks[event]?.length ?? 0;
 }
 
 /**
@@ -155,11 +155,11 @@ function getCallbackCount(user: ESPRMUser, event: string): number {
  * Dispatch is synchronous and follows registration order.
  */
 function dispatchEventCallbacks(
-  user: ESPRMUser,
+  _user: ESPRMUser,
   event: string,
   arg: unknown
 ): void {
-  user.eventCallbacks[event]?.forEach((callback) => callback(arg));
+  ESPRMUser.eventCallbacks[event]?.forEach((callback) => callback(arg));
 }
 
 /**
