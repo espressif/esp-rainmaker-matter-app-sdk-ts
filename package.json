@@ -1,6 +1,6 @@
 {
   "name": "@espressif/rainmaker-matter-sdk",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "ESP RainMaker Matter SDK for TypeScript/JavaScript applications - enables Matter protocol support with fabric management, device commissioning, and certificate handling",
   "license": "Apache-2.0",
   "author": "Espressif Systems (Shanghai) CO LTD",
