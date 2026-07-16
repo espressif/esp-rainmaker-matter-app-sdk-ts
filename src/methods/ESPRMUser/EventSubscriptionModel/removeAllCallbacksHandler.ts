@@ -30,7 +30,7 @@ export function createRemoveAllCallbacksHandler(
         return;
       }
       // Fallback when parent method is unavailable.
-      delete user.eventCallbacks[event];
+      delete ESPRMUser.eventCallbacks[event];
       return;
     }
 
@@ -43,12 +43,12 @@ export function createRemoveAllCallbacksHandler(
         return;
       }
       // Local fallback clears the full callback map.
-      user.eventCallbacks = {};
+      ESPRMUser.eventCallbacks = {};
       return;
     }
 
     // Case 3: Matter event key only.
-    delete user.eventCallbacks[event];
+    delete ESPRMUser.eventCallbacks[event];
 
     // If no Matter discovery callbacks remain at all, stop complete discovery lifecycle.
     if (

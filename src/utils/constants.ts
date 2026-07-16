@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+export const MATTER_CONTROLLER_DEVICE_TYPE = ["esp.device.matter-controller", "matter-controller"];
+
 /**
  * An object containing error codes related to Matter validation issues.
  *
@@ -64,6 +66,76 @@ export const MatterFabricErrorCodes = {
   FABRIC_CONVERSION_FAILED: "FABRIC_CONVERSION_FAILED",
   /** Error code indicating invalid fabric configuration. */
   INVALID_FABRIC_CONFIG: "INVALID_FABRIC_CONFIG",
+} as const;
+
+/**
+ * Error codes for Matter local control operations (read / write / invoke).
+ */
+export const MatterControlErrorCodes = {
+  /** Matter control adapter is not configured in ESPRMMatterBase.configure(). */
+  MISSING_MATTER_CONTROL_ADAPTER: "MISSING_MATTER_CONTROL_ADAPTER",
+  /** Write requires matterAttributeId or equivalent param metadata. */
+  MISSING_ATTRIBUTE_ID: "MISSING_ATTRIBUTE_ID",
+  /** Invoke requires matterCommandId or a numeric command id from encodeValue. */
+  MISSING_COMMAND_ID: "MISSING_COMMAND_ID",
+  /** Unsupported Matter control operation. */
+  UNSUPPORTED_OPERATION: "UNSUPPORTED_OPERATION",
+  /** Adapter returned success: false without a specific error message. */
+  OPERATION_FAILED: "OPERATION_FAILED",
+  /** matter_controller metadata is missing controllerNodeId. */
+  MISSING_CONTROLLER_TRANSPORT: "MISSING_CONTROLLER_TRANSPORT",
+  /** No logged-in RainMaker user available for matter_controller cmd-resp. */
+  MISSING_USER_SESSION: "MISSING_USER_SESSION",
+  /** Command-response create/poll failed or returned a terminal failure status. */
+  CMD_RESP_OPERATION_FAILED: "CMD_RESP_OPERATION_FAILED",
+  /** Timed out waiting for the controller command-response result. */
+  CMD_RESP_POLL_TIMEOUT: "CMD_RESP_POLL_TIMEOUT",
+  /** Matter Structure TLV payload is malformed or incomplete. */
+  INVALID_MATTER_STRUCTURE: "INVALID_MATTER_STRUCTURE",
+} as const;
+
+/** Matter local control operation types (read / write / invoke). */
+export const MatterControlOperations = {
+  READ: "read",
+  WRITE: "write",
+  INVOKE: "invoke",
+} as const;
+
+/**
+ * RainMaker custom command ids for Matter controller cmd-resp
+ * (CLI `create_cmd_request` / Original REST APIs).
+ */
+export const MatterControllerCmdIds = {
+  INVOKE: 4352,
+  WRITE: 4353,
+  READ: 4354,
+} as const;
+
+/** Defaults for matter_controller command-response create + poll. */
+export const MatterControllerCmdRespDefaults = {
+  /** Matches CLI `--timeout 60` examples. */
+  TIMEOUT_SECONDS: 60,
+  /** Poll interval while status is requested / in_progress. */
+  POLL_INTERVAL_MS: 500,
+} as const;
+
+/** Cmd-resp request statuses that mean the operation is still pending. */
+export const MatterControllerCmdRespPendingStatuses = [
+  "requested",
+  "in_progress",
+] as const;
+
+/** Cmd-resp request statuses that mean the operation failed. */
+export const MatterControllerCmdRespFailureStatuses = [
+  "failure",
+  "timed_out",
+  "cancelled",
+  "overridden",
+] as const;
+
+/** Success messages for Matter local control write/invoke. */
+export const MatterControlSuccessMessages = {
+  PARAM_SET: "Matter cluster param set via Matter control adapter",
 } as const;
 
 /** Represents the labels for the custom Matter errors. */
@@ -176,8 +248,16 @@ export const MatterSubscriptionChannelIds = {
  */
 export const ESPMatterTransportMode = {
   /** Local Matter communication over the LAN (operational mDNS discovery). */
-  matter: MatterSubscriptionChannelIds.MATTER,
+  matter_local: "matter_local",
+  /** Matter communication via a fabric controller device. */
+  matter_controller: "matter_controller",
 } as const;
+
+/** Default transport priority for Matter nodes (local first, controller fallback). */
+export const DEFAULT_MATTER_TRANSPORT_ORDER = [
+  ESPMatterTransportMode.matter_local,
+  ESPMatterTransportMode.matter_controller,
+] as const;
 
 /**
  * Defaults used by Matter local discovery subscriptions.

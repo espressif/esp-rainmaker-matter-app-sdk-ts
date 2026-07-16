@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v3.1.0]
+
+> Supports [@espressif/rainmaker-base-sdk ^3.2.0](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.2.0)
+
+### Added
+
+- **Matter Control Transport Manager**
+
+  - Pluggable transport layer routes `getValue()` / `setValue()` through a priority-ordered delegate instead of calling the control adapter directly.
+  - Falls back to the next available transport on failure; reports `NODE_UNREACHABLE` when no transport is reachable.
+  - Apps can override per-mode handlers via `node.customTransportManagers`.
+
+- **Matter Controller Discovery**
+
+  - Detects Matter controller nodes in group node lists and emits `matterControllerFound` / `matterControllerLost` events as controllers join or leave a fabric.
+  - Known controllers are persisted per group so lifecycle events are emitted correctly across app restarts.
+
+- **Matter Controller Transport**
+
+  - Built-in `matter_controller` transport routes read, write, and invoke through a fabric controller node via RainMaker command-response APIs.
+  - Apps enable it by registering `availableTransports.matter_controller` with `controllerNodeId` metadata on target nodes.
+  - Used as a fallback when local LAN control is unavailable (default order: `matter_local` → `matter_controller`).
+
 ## [v3.0.0]
 
 > Supports [@espressif/rainmaker-base-sdk ^3.0.1](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.1.0)

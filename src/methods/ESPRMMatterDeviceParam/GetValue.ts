@@ -5,13 +5,14 @@
  */
 
 import { ESPRMMatterDeviceParam } from "../../ESPRMMatterDeviceParam";
-import { ESPRMMatterBase } from "../../ESPRMMatterBase";
 import { ESPRMMatterNode } from "../../ESPRMMatterNode";
+import { executeMatterControl } from "../../services/ESPMatterTransport";
+import { MatterControlOperations } from "../../utils/constants";
 
 declare module "../../ESPRMMatterDeviceParam" {
   interface ESPRMMatterDeviceParam {
     /**
-     * Reads the current cluster value via {@link ESPRMMatterBase.ESPMatterControlAdapter}.
+     * Reads the current cluster value via the Matter transport delegate.
      */
     getValue(): Promise<ESPRMMatterDeviceParam>;
   }
@@ -20,23 +21,22 @@ declare module "../../ESPRMMatterDeviceParam" {
 ESPRMMatterDeviceParam.prototype.getValue = async function (): Promise<
   ESPRMMatterDeviceParam
 > {
-  const adapter = ESPRMMatterBase.ESPMatterControlAdapter;
   const node = this.nodeRef.deref() as ESPRMMatterNode;
   const matterNodeId = node.matterNodeId!;
 
-  const result = await adapter.read(
+  const result = await executeMatterControl(node, {
+    operation: MatterControlOperations.READ,
     matterNodeId,
-    this.endpointId!,
-    this.clusterId!,
-    this.matterAttributeId ?? 0,
-  );
-  if (!result.success) {
-    throw new Error(result.error ?? "Matter attribute read failed");
-  }
+    endpointId: this.endpointId!,
+    clusterId: this.clusterId!,
+    attributeId: this.matterAttributeId ?? 0,
+  });
+
+  const readResult = result as { value?: unknown } | null;
 
   this.value = this.resolver
-    ? this.resolver.decodeValue(result.value, this.rawModes)
-    : result.value;
+    ? this.resolver.decodeValue(readResult?.value, this.rawModes)
+    : readResult?.value;
 
   return this;
 };
