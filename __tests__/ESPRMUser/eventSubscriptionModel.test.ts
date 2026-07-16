@@ -37,12 +37,11 @@ describe("[Unit Test]: ESPRMUser - EventSubscriptionModel", () => {
     require("../../src/methods/ESPRMUser/EventSubscriptionModel");
 
     const user = Object.create(ESPRMUser.prototype) as {
-      eventCallbacks: Record<string, Function[]>;
       subscribe: Function;
       unsubscribe: Function;
       removeAllCallbacks: Function;
     };
-    user.eventCallbacks = {};
+    ESPRMUser.eventCallbacks = {};
 
     return {
       user,
