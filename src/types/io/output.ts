@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { ESPAPIResponse } from "@espressif/rainmaker-base-sdk";
+
 /**
  * Interface representing a user certificate issued for Matter fabric access.
  * This interface contains the User Node Operational Certificate (NoC) and associated metadata
@@ -162,12 +164,27 @@ interface ESPRMChallengeAuthResult {
   nodeMetadata: Record<string, any>;
 }
 
+/**
+ * Result of a successful Matter cluster attribute read.
+ */
+interface MatterControlReadResult {
+  value: unknown;
+}
+
+/**
+ * Transport/handler result for Matter control operations.
+ * Reads return {@link MatterControlReadResult}; write/invoke return {@link ESPAPIResponse}.
+ */
+type MatterControlResult = MatterControlReadResult | ESPAPIResponse;
+
 export {
   ESPRMUserCertificate,
   ESPRMIssueUserNoCResponse,
   ESPRMConfirmCommissioningResponse,
   ESPRMConfirmRainMakerMatterNodeResponse,
   ESPRMChallengeAuthResult,
+  MatterControlReadResult,
+  MatterControlResult,
 };
 
 export {

@@ -37,12 +37,11 @@ describe("[Unit Test]: ESPRMUser - EventSubscriptionModel", () => {
     require("../../src/methods/ESPRMUser/EventSubscriptionModel");
 
     const user = Object.create(ESPRMUser.prototype) as {
-      eventCallbacks: Record<string, Function[]>;
       subscribe: Function;
       unsubscribe: Function;
       removeAllCallbacks: Function;
     };
-    user.eventCallbacks = {};
+    ESPRMUser.eventCallbacks = {};
 
     return {
       user,
@@ -104,7 +103,7 @@ describe("[Unit Test]: ESPRMUser - EventSubscriptionModel", () => {
     expect(payload).toHaveProperty("raw");
     expect(payload).toHaveProperty("transportDetails");
     expect(payload.transportDetails).toHaveProperty("metadata.matterNodeId", "0001");
-    expect(payload.transportDetails).toHaveProperty("type", "matter");
+    expect(payload.transportDetails).toHaveProperty("type", "matter_local");
     await Promise.resolve();
   });
 

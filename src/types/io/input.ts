@@ -8,13 +8,20 @@ import {
   CreateGroupRequest,
   CreateGroupAPIResponse,
   ESPRMBaseConfig,
+  ESPRMNode,
   GetGroupsRequestParams,
 } from "@espressif/rainmaker-base-sdk";
-import { MatterStatusTypes, MatterNodeTypes } from "../../utils/constants";
+import {
+  MatterControlErrorCodes,
+  MatterControlOperations,
+  MatterStatusTypes,
+  MatterNodeTypes,
+} from "../../utils/constants";
 import { ESPRMFabric } from "../../ESPRMFabric";
 import { ESPMatterControlAdapterInterface } from "../../services/ESPMatterTransport/ESPMatterControlAdapterInterface";
 import { ESPMatterAdapter as ESPMatterSubscriptionAdapter } from "../../services/ESPMatterSubscriptionChannel";
 import type { ClusterConfigMap } from "../../config/cluster.types";
+import type { MatterControlResult } from "./output";
 
 /**
  * mDNS browse parameters for Matter local discovery.
@@ -429,6 +436,119 @@ interface CreateFabricAPIResponse extends CreateGroupAPIResponse {
   fabric_id: string;
 }
 
+type MatterControlOperation =
+  (typeof MatterControlOperations)[keyof typeof MatterControlOperations];
+
+type MatterControlErrorCode = keyof typeof MatterControlErrorCodes;
+
+/** Matter Structure TLV used as invoke command payload. */
+interface MatterDataValueStructure {
+  type: "Structure";
+  value: Array<{
+    contextTag: number;
+    data: {
+      type: string;
+      value: number;
+      length?: number;
+      octetLength?: number;
+    };
+  }>;
+}
+
+/** Target Matter end-device referenced in broker cmd-resp write/invoke payloads. */
+interface MatterControllerTargetObject {
+  matter_node_id: string;
+  matter_endpoint_id: string;
+}
+
+/** One attribute path in a Matter controller read (cmd 4354) payload. */
+interface MatterControllerAttributePath {
+  endpoint_id: string;
+  cluster_id: string;
+  attribute_id: string;
+}
+
+/** CLI-parity read `data` for cmd 4354 (`attribute_paths`, no `objects`). */
+interface MatterControllerReadData {
+  matter_node_id: string;
+  attribute_paths: MatterControllerAttributePath[];
+}
+
+interface MatterControllerWriteRequestPayload {
+  cluster_id: string;
+  attribute_id: string;
+  attribute_value: unknown;
+}
+
+interface MatterControllerInvokeRequestPayload {
+  cluster_id: string;
+  command_id: string;
+  /** Wire-ready `"contextTag:typeCode"` field map for invoke. */
+  command_fields: Record<string, number>;
+}
+
+type MatterControllerRequestPayload =
+  | MatterControllerWriteRequestPayload
+  | MatterControllerInvokeRequestPayload;
+
+/** CLI-parity write/invoke `data` for cmds 4353 / 4352. */
+interface MatterControllerWriteInvokeData {
+  objects: MatterControllerTargetObject[];
+  request_payload: MatterControllerRequestPayload;
+}
+
+/**
+ * Wire `data` passed to RainMaker `createCmdRespRequest` for matter_controller.
+ * Matches CLI Original REST payloads (no SDK `type` field).
+ */
+type MatterControllerDataRequest =
+  | MatterControllerReadData
+  | MatterControllerWriteInvokeData;
+
+/** `{ cmdId, data }` ready for User/Node `createCmdRespRequest`. */
+interface MatterControllerCmdRespPayload {
+  cmdId: number;
+  data: MatterControllerDataRequest;
+}
+
+/**
+ * Metadata for the built-in matter_controller transport handler.
+ * App supplies the controller RainMaker node id; SDK owns cmd-resp create/poll/parse.
+ */
+interface MatterControllerTransportMetadata {
+  controllerNodeId: string;
+  /** Optional create/poll timeout in seconds (default 60). */
+  timeoutSeconds?: number;
+}
+
+interface MatterControlRequest {
+  operation: MatterControlOperation;
+  matterNodeId: string;
+  endpointId: number;
+  clusterId: number;
+  attributeId?: number;
+  commandId?: number;
+  value?: unknown;
+  invokePayload?: Record<string, unknown>;
+  /**
+   * Matter / RainMaker type hint for write encoding (e.g. `uint16`, `bool`).
+   * Used to build CLI-parity `{ "0:U16": n }` attribute_value maps.
+   */
+  attributeType?: string;
+  transportMode: string;
+  transportMetadata: Record<string, unknown>;
+}
+
+type MatterControlInput = Omit<
+  MatterControlRequest,
+  "transportMode" | "transportMetadata"
+>;
+
+type MatterTransportHandler = (
+  node: ESPRMNode,
+  request: MatterControlRequest
+) => Promise<MatterControlResult>;
+
 /**
  * Configuration options for ESP Rainmaker Matter SDK.
  * Extends the base SDK configuration with Matter-specific adapters.
@@ -492,7 +612,24 @@ interface ESPRMMatterBaseConfig extends ESPRMBaseConfig {
   clusterConfig?: ClusterConfigMap;
 }
 
+export type { MatterControlOperations } from "../../utils/constants";
 export {
+  MatterControlOperation,
+  MatterControlErrorCode,
+  MatterControllerDataRequest,
+  MatterControllerCmdRespPayload,
+  MatterControllerTargetObject,
+  MatterControllerAttributePath,
+  MatterControllerReadData,
+  MatterControllerWriteInvokeData,
+  MatterControllerRequestPayload,
+  MatterControllerWriteRequestPayload,
+  MatterControllerInvokeRequestPayload,
+  MatterDataValueStructure,
+  MatterControllerTransportMetadata,
+  MatterControlRequest,
+  MatterControlInput,
+  MatterTransportHandler,
   ESPRMCSRGenerationResult,
   ESPRMNoCRequestEventData,
   ESPRMConfirmRequestEventData,

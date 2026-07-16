@@ -119,9 +119,39 @@ const matterTransformErrorMessages = {
     "ESPRMMatterTransformError: mapMatterNodeData only supports Matter nodes (is_matter or metadata.Matter).",
 };
 
+/**
+ * Error messages for Matter local control operations (read / write / invoke).
+ */
+const matterControlErrorMessages = {
+  MISSING_MATTER_CONTROL_ADAPTER:
+    "ESPRMMatterControlError: Matter control adapter not configured. Pass matterControlAdapter in ESPRMMatterBase.configure().",
+  MISSING_ATTRIBUTE_ID:
+    "ESPRMMatterControlError: Cannot set value: param is missing matterAttributeId, matterCommandId, or writeAsCommand metadata.",
+  MISSING_COMMAND_ID:
+    "ESPRMMatterControlError: Matter command invoke requires matterCommandId or a numeric command id from encodeValue.",
+  UNSUPPORTED_OPERATION:
+    "ESPRMMatterControlError: Unsupported Matter control operation.",
+  OPERATION_FAILED:
+    "ESPRMMatterControlError: Matter operation failed.",
+  MISSING_CONTROLLER_TRANSPORT:
+    "ESPRMMatterControlError: matter_controller transport requires controllerNodeId in transport metadata.",
+  MISSING_USER_SESSION:
+    "ESPRMMatterControlError: matter_controller transport requires a logged-in RainMaker user for command-response.",
+  CMD_RESP_OPERATION_FAILED:
+    "ESPRMMatterControlError: Matter controller command-response operation failed.",
+  CMD_RESP_POLL_TIMEOUT:
+    "ESPRMMatterControlError: Timed out waiting for Matter controller command-response result.",
+  INVALID_MATTER_STRUCTURE:
+    "ESPRMMatterControlError: Invalid Matter Structure TLV for command field conversion.",
+  /** Mirrors base SDK `APICallValidationErrorCodes.NODE_UNREACHABLE` for Matter transport. */
+  NODE_UNREACHABLE:
+    "ESPAPICallValidationError: Node is unreachable. Please check the connection.",
+};
+
 export {
   matterValidationErrorMessages,
   matterCommissioningErrorMessages,
   matterFabricErrorMessages,
   matterTransformErrorMessages,
+  matterControlErrorMessages,
 };
