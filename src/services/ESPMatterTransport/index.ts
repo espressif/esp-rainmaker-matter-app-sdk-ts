@@ -14,3 +14,20 @@ export {
   ESPMatterAttributeReport,
   ESPMatterSubscribeResult,
 } from "./ESPMatterControlAdapterInterface";
+
+export { matterLocalControllerHandler } from "./MatterLocalControllerHandler";
+
+export { executeMatterControl, matterTransportHandlers } from "./executeMatterControl";
+
+export type {
+  MatterControlOperation,
+  MatterControlErrorCode,
+  MatterControlInput,
+  MatterControlRequest,
+  MatterTransportHandler,
+} from "../../types/io/input";
+
+export type {
+  MatterControlReadResult,
+  MatterControlResult,
+} from "../../types/io/output";

@@ -66,6 +66,34 @@ export const MatterFabricErrorCodes = {
   INVALID_FABRIC_CONFIG: "INVALID_FABRIC_CONFIG",
 } as const;
 
+/**
+ * Error codes for Matter local control operations (read / write / invoke).
+ */
+export const MatterControlErrorCodes = {
+  /** Matter control adapter is not configured in ESPRMMatterBase.configure(). */
+  MISSING_MATTER_CONTROL_ADAPTER: "MISSING_MATTER_CONTROL_ADAPTER",
+  /** Write requires matterAttributeId or equivalent param metadata. */
+  MISSING_ATTRIBUTE_ID: "MISSING_ATTRIBUTE_ID",
+  /** Invoke requires matterCommandId or a numeric command id from encodeValue. */
+  MISSING_COMMAND_ID: "MISSING_COMMAND_ID",
+  /** Unsupported Matter control operation. */
+  UNSUPPORTED_OPERATION: "UNSUPPORTED_OPERATION",
+  /** Adapter returned success: false without a specific error message. */
+  OPERATION_FAILED: "OPERATION_FAILED",
+} as const;
+
+/** Matter control operation kinds used by the transport dispatcher. */
+export const MatterControlOperations = {
+  READ: "read",
+  WRITE: "write",
+  INVOKE: "invoke",
+} as const;
+
+/** Success messages for Matter local control write/invoke. */
+export const MatterControlSuccessMessages = {
+  PARAM_SET: "Matter cluster param set via Matter control adapter",
+} as const;
+
 /** Represents the labels for the custom Matter errors. */
 export const MatterErrorLabels = {
   ESPRMMatterValidationError: "ESPRMMatterValidationError",
@@ -176,8 +204,16 @@ export const MatterSubscriptionChannelIds = {
  */
 export const ESPMatterTransportMode = {
   /** Local Matter communication over the LAN (operational mDNS discovery). */
-  matter: MatterSubscriptionChannelIds.MATTER,
+  matter_local: "matter_local",
+  /** Matter communication via a fabric controller device. */
+  matter_controller: "matter_controller",
 } as const;
+
+/** Default transport priority for Matter nodes (local first, controller fallback). */
+export const DEFAULT_MATTER_TRANSPORT_ORDER = [
+  ESPMatterTransportMode.matter_local,
+  ESPMatterTransportMode.matter_controller,
+] as const;
 
 /**
  * Defaults used by Matter local discovery subscriptions.

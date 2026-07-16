@@ -8,13 +8,20 @@ import {
   CreateGroupRequest,
   CreateGroupAPIResponse,
   ESPRMBaseConfig,
+  ESPRMNode,
   GetGroupsRequestParams,
 } from "@espressif/rainmaker-base-sdk";
-import { MatterStatusTypes, MatterNodeTypes } from "../../utils/constants";
+import {
+  MatterControlErrorCodes,
+  MatterControlOperations,
+  MatterStatusTypes,
+  MatterNodeTypes,
+} from "../../utils/constants";
 import { ESPRMFabric } from "../../ESPRMFabric";
 import { ESPMatterControlAdapterInterface } from "../../services/ESPMatterTransport/ESPMatterControlAdapterInterface";
 import { ESPMatterAdapter as ESPMatterSubscriptionAdapter } from "../../services/ESPMatterSubscriptionChannel";
 import type { ClusterConfigMap } from "../../config/cluster.types";
+import type { MatterControlResult } from "./output";
 
 /**
  * mDNS browse parameters for Matter local discovery.
@@ -429,6 +436,34 @@ interface CreateFabricAPIResponse extends CreateGroupAPIResponse {
   fabric_id: string;
 }
 
+type MatterControlOperation =
+  (typeof MatterControlOperations)[keyof typeof MatterControlOperations];
+
+type MatterControlErrorCode = keyof typeof MatterControlErrorCodes;
+
+interface MatterControlRequest {
+  operation: MatterControlOperation;
+  matterNodeId: string;
+  endpointId: number;
+  clusterId: number;
+  attributeId?: number;
+  commandId?: number;
+  value?: unknown;
+  invokePayload?: Record<string, unknown>;
+  transportMode: string;
+  transportMetadata: Record<string, unknown>;
+}
+
+type MatterControlInput = Omit<
+  MatterControlRequest,
+  "transportMode" | "transportMetadata"
+>;
+
+type MatterTransportHandler = (
+  node: ESPRMNode,
+  request: MatterControlRequest
+) => Promise<MatterControlResult>;
+
 /**
  * Configuration options for ESP Rainmaker Matter SDK.
  * Extends the base SDK configuration with Matter-specific adapters.
@@ -493,6 +528,11 @@ interface ESPRMMatterBaseConfig extends ESPRMBaseConfig {
 }
 
 export {
+  MatterControlOperation,
+  MatterControlErrorCode,
+  MatterControlRequest,
+  MatterControlInput,
+  MatterTransportHandler,
   ESPRMCSRGenerationResult,
   ESPRMNoCRequestEventData,
   ESPRMConfirmRequestEventData,

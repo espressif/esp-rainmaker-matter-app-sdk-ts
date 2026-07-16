@@ -119,9 +119,29 @@ const matterTransformErrorMessages = {
     "ESPRMMatterTransformError: mapMatterNodeData only supports Matter nodes (is_matter or metadata.Matter).",
 };
 
+/**
+ * Error messages for Matter local control operations (read / write / invoke).
+ */
+const matterControlErrorMessages = {
+  MISSING_MATTER_CONTROL_ADAPTER:
+    "ESPRMMatterControlError: Matter control adapter not configured. Pass matterControlAdapter in ESPRMMatterBase.configure().",
+  MISSING_ATTRIBUTE_ID:
+    "ESPRMMatterControlError: Cannot set value: param is missing matterAttributeId, matterCommandId, or writeAsCommand metadata.",
+  MISSING_COMMAND_ID:
+    "ESPRMMatterControlError: Matter command invoke requires matterCommandId or a numeric command id from encodeValue.",
+  UNSUPPORTED_OPERATION:
+    "ESPRMMatterControlError: Unsupported Matter control operation.",
+  OPERATION_FAILED:
+    "ESPRMMatterControlError: Matter operation failed.",
+  /** Mirrors base SDK `APICallValidationErrorCodes.NODE_UNREACHABLE` for Matter transport. */
+  NODE_UNREACHABLE:
+    "ESPAPICallValidationError: Node is unreachable. Please check the connection.",
+};
+
 export {
   matterValidationErrorMessages,
   matterCommissioningErrorMessages,
   matterFabricErrorMessages,
   matterTransformErrorMessages,
+  matterControlErrorMessages,
 };

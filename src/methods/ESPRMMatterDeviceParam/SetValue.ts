@@ -6,13 +6,14 @@
 
 import { ESPAPIResponse } from "@espressif/rainmaker-base-sdk";
 import { ESPRMMatterDeviceParam } from "../../ESPRMMatterDeviceParam";
-import { ESPRMMatterBase } from "../../ESPRMMatterBase";
 import { ESPRMMatterNode } from "../../ESPRMMatterNode";
+import { executeMatterControl } from "../../services/ESPMatterTransport";
+import { MatterControlOperations } from "../../utils/constants";
 
 declare module "../../ESPRMMatterDeviceParam" {
   interface ESPRMMatterDeviceParam {
     /**
-     * Sets the cluster value via {@link ESPRMMatterBase.ESPMatterControlAdapter}.
+     * Sets the cluster value via the Matter transport delegate.
      */
     setValue(value: unknown): Promise<ESPAPIResponse>;
   }
@@ -24,11 +25,8 @@ ESPRMMatterDeviceParam.prototype.setValue = async function (
   const node = this.nodeRef.deref() as ESPRMMatterNode;
   const matterNodeId = node.matterNodeId!;
 
-  // Resolver encode value
   const writeValue =
     this.resolver?.encodeValue(value as string, this.rawModes) ?? value;
-
-  const adapter = ESPRMMatterBase.ESPMatterControlAdapter;
 
   const invokePayload =
     writeValue !== null &&
@@ -40,46 +38,25 @@ ESPRMMatterDeviceParam.prototype.setValue = async function (
   const shouldInvoke =
     this.writeAsCommand || this.matterCommandId !== undefined;
 
-  if (shouldInvoke) {
-    const commandId =
-      this.matterCommandId ??
-      (typeof writeValue === "number" ? writeValue : undefined);
-    if (commandId === undefined) {
-      throw new Error(
-        "Matter command invoke requires matterCommandId or a numeric command id from encodeValue.",
-      );
-    }
-    const result = await adapter.invoke(
-      matterNodeId,
-      this.endpointId!,
-      this.clusterId!,
-      commandId,
-      invokePayload,
-    );
-    if (!result.success) {
-      throw new Error(result.error ?? "Matter command invoke failed");
-    }
-  } else if (this.matterAttributeId !== undefined) {
-    const result = await adapter.write(
-      matterNodeId,
-      this.endpointId!,
-      this.clusterId!,
-      this.matterAttributeId,
-      writeValue,
-    );
-    if (!result.success) {
-      throw new Error(result.error ?? "Matter attribute write failed");
-    }
-  } else {
-    throw new Error(
-      "Cannot set value: param is missing matterAttributeId, matterCommandId, or writeAsCommand metadata.",
-    );
-  }
+  const commandId = shouldInvoke
+    ? (this.matterCommandId ??
+      (typeof writeValue === "number" ? writeValue : undefined))
+    : undefined;
+
+  const response = await executeMatterControl(node, {
+    operation: shouldInvoke
+      ? MatterControlOperations.INVOKE
+      : MatterControlOperations.WRITE,
+    matterNodeId,
+    endpointId: this.endpointId!,
+    clusterId: this.clusterId!,
+    attributeId: this.matterAttributeId,
+    commandId,
+    value: writeValue,
+    invokePayload,
+  });
 
   this.value = value;
 
-  return {
-    status: "success",
-    description: "Matter cluster param set via Matter control adapter",
-  };
+  return response as ESPAPIResponse;
 };

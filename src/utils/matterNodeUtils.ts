@@ -4,10 +4,18 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import {
+  APICallValidationErrorCodes,
+  ErrorLabels,
+  ESPBaseError,
+  ESPRMNode,
+  ESPTransportInterface,
+} from "@espressif/rainmaker-base-sdk";
+import { parseHexId } from "../services/ESPRMMatterHelpers/TransformMatterNodeDetails/MatterParamCommon";
 import { ESPRMMatterEndpointInterface } from "../types/node";
 import { ESPRMMatterMetadataInterface } from "../types/node/api";
-import { parseHexId } from "../services/ESPRMMatterHelpers/TransformMatterNodeDetails/MatterParamCommon";
 import { ESPRMMatterNodeType } from "./constants";
+import { matterControlErrorMessages } from "./error/errorMessages";
 
 /**
  * Derives {@link ESPRMMatterNodeType} from RainMaker API node fields.
@@ -96,4 +104,28 @@ function buildMatterEndpoints(
   return endpoints.sort((left, right) => left.endpointId - right.endpointId);
 }
 
-export { isMatterNode, buildMatterEndpoints, parseMatterNodeType };
+function throwNodeUnreachable(): never {
+  throw new ESPBaseError(
+    ErrorLabels.ESPAPICallValidationError,
+    APICallValidationErrorCodes.NODE_UNREACHABLE,
+    {
+      [APICallValidationErrorCodes.NODE_UNREACHABLE]:
+        matterControlErrorMessages.NODE_UNREACHABLE,
+    }
+  );
+}
+
+function getCustomTransport(
+  node: ESPRMNode,
+  transportMode: string
+): ESPTransportInterface | undefined {
+  return node.customTransportManagers?.[transportMode];
+}
+
+export {
+  isMatterNode,
+  buildMatterEndpoints,
+  parseMatterNodeType,
+  throwNodeUnreachable,
+  getCustomTransport,
+};
