@@ -116,6 +116,7 @@ describe("[Unit Test]: ESPRMMatterDeviceParam Matter control methods", () => {
         commandId: undefined,
         value: true,
         invokePayload: undefined,
+        attributeType: "bool",
       });
       expect(param.value).toBe(true);
       expect(response).toEqual(successResponse);
@@ -143,6 +144,7 @@ describe("[Unit Test]: ESPRMMatterDeviceParam Matter control methods", () => {
         commandId: 2,
         value: "toggle",
         invokePayload: undefined,
+        attributeType: undefined,
       });
     });
 
@@ -197,6 +199,7 @@ describe("[Unit Test]: ESPRMMatterDeviceParam Matter control methods", () => {
         commandId: undefined,
         value: "toggle",
         invokePayload: undefined,
+        attributeType: undefined,
       });
     });
   });

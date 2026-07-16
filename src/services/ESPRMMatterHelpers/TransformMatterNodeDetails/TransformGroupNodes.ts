@@ -7,7 +7,7 @@
 import { ESPRMNode, transformNodesResponse } from "@espressif/rainmaker-base-sdk";
 import { ESPRMMatterNode } from "../../../ESPRMMatterNode";
 import { mapNodeDetails } from "./TransformNode";
-import { processMatterControllerNode } from "../../../utils/processMatterController";
+import { syncMatterControllers } from "../../../utils/processMatterController";
 
 
 /** Builds {@link ESPRMNode} / {@link ESPRMMatterNode} instances from group API `node_details`.
@@ -29,24 +29,26 @@ import { processMatterControllerNode } from "../../../utils/processMatterControl
  *     node_config: {...}
  *   },
  * ];
- * const nodes = transformGroupNodes(nodeDetailsList);
+ * const nodes = transformGroupNodes(nodeDetailsList, groupId);
  * console.log(nodes);
  * // [ESPRMMatterNode, ESPRMNode]
  *
  */
 export function transformGroupNodes(
-  nodeDetailsList: Record<string, unknown>[]
+  nodeDetailsList: Record<string, unknown>[],
+  groupId: string
 ): (ESPRMNode | ESPRMMatterNode)[] {
-  return mapNodeDetails(nodeDetailsList, {
+  const nodes = mapNodeDetails(nodeDetailsList, {
     matter: (node) => ESPRMMatterNode.fromMatterMetaData(node),
     rainmaker: (_node) => {
       const nodes = transformNodesResponse({ node_details: [_node] }, true);
       const node = nodes.length > 0 ? new ESPRMNode(nodes[0]) : undefined;
-      if(!node) {
+      if (!node) {
         return undefined;
       }
-      processMatterControllerNode(node);
       return node;
     },
   });
+  void syncMatterControllers(nodes, groupId);
+  return nodes;
 }

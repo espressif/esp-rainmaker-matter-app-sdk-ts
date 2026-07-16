@@ -12,7 +12,8 @@ import type { ESPRMNode } from "@espressif/rainmaker-base-sdk";
 export const ESPRMMatterEventType = {
   matterLocalDiscovery: "com.espressif.event.matterLocalDiscovery",
   matterLocalDiscoveryLost: "com.espressif.event.matterLocalDiscoveryLost",
-  matterControllerFound: "com.espressif.event.matterControllerFound"
+  matterControllerFound: "com.espressif.event.matterControllerFound",
+  matterControllerLost: "com.espressif.event.matterControllerLost"
 } as const;
 
 export type ESPRMMatterEventType =

@@ -15,19 +15,28 @@ export {
   ESPMatterSubscribeResult,
 } from "./ESPMatterControlAdapterInterface";
 
-export { matterLocalControllerHandler } from "./MatterLocalControllerHandler";
+export { matterLocalControlHandler } from "./matterLocalControlHandler";
+export { matterControllerControlHandler } from "./matterControllerControlHandler";
+export {
+  isMatterDataValueStructure,
+  isWireReadyCommandFields,
+  matterStructureToCommandFields,
+} from "./matterStructureToCommandFields";
+export {
+  normalizeMatterWireType,
+  toTypedAttributeValue,
+  isWireReadyAttributeValue,
+  resolveAttributeWireType,
+} from "./commandFieldsCodec";
+export {
+  normalizeMatterNodeId,
+  toControllerDataRequest,
+  buildControllerCmdRespPayload,
+} from "./toControllerDataRequest";
+export { pollCmdRespRequest } from "./pollCmdRespRequest";
+export {
+  parseControllerReadValue,
+  assertControllerWriteInvokeSuccess,
+} from "./parseControllerCmdRespResult";
 
 export { executeMatterControl, matterTransportHandlers } from "./executeMatterControl";
-
-export type {
-  MatterControlOperation,
-  MatterControlErrorCode,
-  MatterControlInput,
-  MatterControlRequest,
-  MatterTransportHandler,
-} from "../../types/io/input";
-
-export type {
-  MatterControlReadResult,
-  MatterControlResult,
-} from "../../types/io/output";

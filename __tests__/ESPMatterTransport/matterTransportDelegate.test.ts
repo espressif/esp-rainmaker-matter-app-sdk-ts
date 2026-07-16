@@ -260,8 +260,10 @@ describe("[Unit Test]: Matter transport delegate", () => {
   });
 
   test("executeMatterControl throws NODE_UNREACHABLE when transport has config but no handler", async () => {
-    matterNode.availableTransports[ESPMatterTransportMode.matter_controller] = {
-      type: ESPMatterTransportMode.matter_controller,
+    const unknownMode = "unknown_transport";
+    matterNode.transportOrder = [unknownMode];
+    matterNode.availableTransports[unknownMode] = {
+      type: unknownMode,
       metadata: {},
     };
     matterNode.customTransportManagers = {};
@@ -341,7 +343,9 @@ describe("[Unit Test]: Matter transport delegate", () => {
     };
     matterNode.availableTransports[ESPMatterTransportMode.matter_controller] = {
       type: ESPMatterTransportMode.matter_controller,
-      metadata: {},
+      metadata: {
+        controllerNodeId: "controller-1",
+      },
     };
 
     ESPRMMatterBase.ESPMatterControlAdapter = {
@@ -382,7 +386,9 @@ describe("[Unit Test]: Matter transport delegate", () => {
     };
     matterNode.availableTransports[ESPMatterTransportMode.matter_controller] = {
       type: ESPMatterTransportMode.matter_controller,
-      metadata: {},
+      metadata: {
+        controllerNodeId: "controller-1",
+      },
     };
 
     ESPRMMatterBase.ESPMatterControlAdapter = {

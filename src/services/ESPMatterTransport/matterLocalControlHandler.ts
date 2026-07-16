@@ -21,7 +21,7 @@ import {
   throwMatterControlError,
 } from "./matterControlResponseHandler";
 
-async function matterLocalControllerHandler(
+async function matterLocalControlHandler(
   _node: ESPRMNode,
   request: MatterControlRequest
 ): Promise<MatterControlResult> {
@@ -98,4 +98,4 @@ async function matterLocalControllerHandler(
   return matterControlResponseHandler(operation, result);
 }
 
-export { matterLocalControllerHandler };
+export { matterLocalControlHandler };

@@ -19,7 +19,8 @@ function toFabricInstance(
 
   if (Array.isArray(rawGroup.node_details) && rawGroup.node_details.length > 0) {
     fabric.nodeDetails = transformGroupNodes(
-      rawGroup.node_details as Record<string, unknown>[]
+      rawGroup.node_details as Record<string, unknown>[],
+      (rawGroup.group_id as string) ?? fabric.id
     );
   }
 

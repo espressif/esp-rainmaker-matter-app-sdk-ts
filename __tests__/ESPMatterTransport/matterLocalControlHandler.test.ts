@@ -5,7 +5,7 @@
  */
 
 import { ESPRMMatterBase } from "../../src/ESPRMMatterBase";
-import { matterLocalControllerHandler } from "../../src/services/ESPMatterTransport/MatterLocalControllerHandler";
+import { matterLocalControlHandler } from "../../src/services/ESPMatterTransport/matterLocalControlHandler";
 import {
   ESPMatterTransportMode,
   MatterControlSuccessMessages,
@@ -44,7 +44,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
       subscribe: jest.fn(),
     };
 
-    const result = await matterLocalControllerHandler({} as never, {
+    const result = await matterLocalControlHandler({} as never, {
       ...baseRequest,
       attributeId: 0,
     });
@@ -62,7 +62,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
       subscribe: jest.fn(),
     };
 
-    const result = await matterLocalControllerHandler({} as never, {
+    const result = await matterLocalControlHandler({} as never, {
       ...baseRequest,
       operation: "write",
       attributeId: 0,
@@ -87,7 +87,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
 
     const invokePayload = { onOff: true };
 
-    const result = await matterLocalControllerHandler({} as never, {
+    const result = await matterLocalControlHandler({} as never, {
       ...baseRequest,
       operation: "invoke",
       commandId: 1,
@@ -106,7 +106,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
       undefined as unknown as typeof ESPRMMatterBase.ESPMatterControlAdapter;
 
     await expect(
-      matterLocalControllerHandler({} as never, baseRequest)
+      matterLocalControlHandler({} as never, baseRequest)
     ).rejects.toThrow(
       `[read] ${matterControlErrorMessages.MISSING_MATTER_CONTROL_ADAPTER}`
     );
@@ -121,7 +121,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
     };
 
     await expect(
-      matterLocalControllerHandler({} as never, {
+      matterLocalControlHandler({} as never, {
         ...baseRequest,
         operation: "write",
         value: true,
@@ -140,7 +140,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
     };
 
     await expect(
-      matterLocalControllerHandler({} as never, {
+      matterLocalControlHandler({} as never, {
         ...baseRequest,
         operation: "invoke",
       })
@@ -158,7 +158,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
     };
 
     await expect(
-      matterLocalControllerHandler({} as never, {
+      matterLocalControlHandler({} as never, {
         ...baseRequest,
         operation: "subscribe" as never,
       })
@@ -179,7 +179,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
     };
 
     await expect(
-      matterLocalControllerHandler({} as never, {
+      matterLocalControlHandler({} as never, {
         ...baseRequest,
         attributeId: 0,
       })
@@ -195,7 +195,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
     };
 
     await expect(
-      matterLocalControllerHandler({} as never, {
+      matterLocalControlHandler({} as never, {
         ...baseRequest,
         attributeId: 0,
       })
@@ -215,7 +215,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
       subscribe: jest.fn(),
     };
 
-    const result = await matterLocalControllerHandler({} as never, {
+    const result = await matterLocalControlHandler({} as never, {
       ...baseRequest,
       operation: "write",
       attributeId: 0,
@@ -236,7 +236,7 @@ describe("[Unit Test]: Matter local controller handler", () => {
       subscribe: jest.fn(),
     };
 
-    const result = await matterLocalControllerHandler({} as never, {
+    const result = await matterLocalControlHandler({} as never, {
       ...baseRequest,
       operation: "invoke",
       commandId: 1,
