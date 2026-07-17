@@ -20,7 +20,8 @@
     "access": "public"
   },
   "scripts": {
-    "build": "rm -rf ./dist && rollup -c ./rollup.config.mjs",
+    "build": "rm -rf ./dist && rollup -c ./rollup.config.mjs && npm run build:types",
+    "build:types": "rm -rf ./dist/types && tsc -p tsconfig.types.json",
     "format": "prettier --write .",
     "genDocs": "rm -rf ./docs && typedoc",
     "test": "jest --config ./jest.config.js"
@@ -51,6 +52,7 @@
     "@rollup/plugin-commonjs": "^26.0.1",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-typescript": "^12.3.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.3.1",
     "dotenv": "^17.2.2",
@@ -58,8 +60,8 @@
     "jest-junit": "^16.0.0",
     "prettier": "^3.3.3",
     "rollup": "^4.21.0",
-    "rollup-plugin-typescript2": "^0.36.0",
     "ts-jest": "^29.4.1",
+    "tslib": "^2.8.1",
     "typedoc": "^0.27.6",
     "typescript": "^5.7.3"
   },

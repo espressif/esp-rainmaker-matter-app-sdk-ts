@@ -2,7 +2,6 @@
   "compilerOptions": {
     "module": "ESNext",
     "target": "ESNext",
-    "declaration": true,
     "strict": true,
     "esModuleInterop": true,
     "moduleResolution": "bundler",
@@ -12,7 +11,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "rootDir": "src",
-    "declarationDir": "dist/types",
     "baseUrl": ".",
     "paths": {
       "ESPRMMatterNode": ["src/ESPRMMatterNode.ts"]
