@@ -39,5 +39,15 @@ export type {
   ClusterParamDefinition,
   ClusterRegistryEntry,
   ClusterConfigMap,
+  XyColorComponent,
 } from "./config/cluster.types";
 export { MATTER_PARAM_VALUE_UNKNOWN } from "./config/cluster.types";
+
+// XY-compound color backing
+export {
+  hueSaturationToMatterXy,
+  matterXyToHueSaturation,
+  MATTER_XY_SCALE,
+  MATTER_XY_MAX,
+} from "./utils/colorXy";
+export { clearXyColorStateMemory } from "./services/ESPRMMatterHelpers/XyColorControl";

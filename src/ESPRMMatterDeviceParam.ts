@@ -29,6 +29,7 @@ export class ESPRMMatterDeviceParam
   labels?: Record<string, string>;
   rawModes?: Record<string, number>;
   resolver?: ClusterParamResolver;
+  xyColorComponent?: MatterDeviceParamFields["xyColorComponent"];
 
   constructor(
     data: ESPRMDeviceParamInterface & Partial<MatterDeviceParamFields> & {
@@ -49,5 +50,6 @@ export class ESPRMMatterDeviceParam
     this.labels = data.labels;
     this.rawModes = data.rawModes;
     this.resolver = data.resolver;
+    this.xyColorComponent = data.xyColorComponent;
   }
 }

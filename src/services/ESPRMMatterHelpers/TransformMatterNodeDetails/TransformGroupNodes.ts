@@ -46,6 +46,12 @@ export function transformGroupNodes(
       if (!node) {
         return undefined;
       }
+      // A RainMaker plus Matter node stays a RainMaker node; keep its cloud
+      // Matter node id so every phone can find it on the local network.
+      if (typeof _node.matter_node_id === "string") {
+        (node as ESPRMNode & { matterNodeId?: string }).matterNodeId =
+          _node.matter_node_id;
+      }
       return node;
     },
   });

@@ -247,4 +247,24 @@ describe("[Unit Test]: Matter local controller handler", () => {
       description: `[invoke] ${matterControlErrorMessages.OPERATION_FAILED}`,
     });
   });
+
+  test("throws MISSING_MATTER_NODE_ID when the node has no Matter node id", async () => {
+    const invoke = jest.fn();
+    ESPRMMatterBase.ESPMatterControlAdapter = {
+      read: jest.fn(),
+      write: jest.fn(),
+      invoke,
+      subscribe: jest.fn(),
+    };
+
+    await expect(
+      matterLocalControlHandler({} as never, {
+        ...baseRequest,
+        operation: "invoke",
+        matterNodeId: undefined as unknown as string,
+        commandId: 1,
+      })
+    ).rejects.toThrow(matterControlErrorMessages.MISSING_MATTER_NODE_ID);
+    expect(invoke).not.toHaveBeenCalled();
+  });
 });
