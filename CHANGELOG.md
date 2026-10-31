@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v3.2.0]
+
+> Supports [@espressif/rainmaker-base-sdk ^3.2.0](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.2.0)
+
+### Added
+
+- **Hue and Saturation on Pure Matter Lights**
+
+  - Color Control endpoints that advertise only the `CurrentX` / `CurrentY` pair now expose `hue` and `saturation` params. Values derive from the XY pair and writes invoke `MoveToColor`.
+  - Reads and writes on an endpoint are serialised, and a write takes the sibling component's current value, so consecutive hue and saturation changes compose instead of reverting each other.
+  - New exports: `hueSaturationToMatterXy`, `matterXyToHueSaturation`, `MATTER_XY_SCALE`, `MATTER_XY_MAX`, `clearXyColorStateMemory`, the `XyColorComponent` type and the `xyColorComponent` param field.
+  - New `MISSING_MATTER_NODE_ID` control error for nodes that have no Matter node id yet.
+
+- **Hybrid RainMaker + Matter Nodes**
+
+  - The cloud Matter node id is preserved on RainMaker nodes that also carry Matter metadata, so every phone can reach them on the local network.
+
+### Fixed
+
+- **Endpoint Device Type Resolution**
+
+  - Endpoint-level `DeviceTypeList` is resolved across iOS (id array) and Android (scalar) metadata shapes before falling back to the legacy node-level `deviceType`. Nodes without a parseable id no longer produce `matter:undefined` device types.
+
+- **Cross-Platform Build**
+
+  - Replaced `rollup-plugin-typescript2` with `@rollup/plugin-typescript`. The ESM and CJS bundles use separate plugin instances, and type declarations are emitted by a dedicated `npm run build:types` step (`tsconfig.types.json`), fixing the CI build across platforms.
+
 ## [v3.1.0]
 
 > Supports [@espressif/rainmaker-base-sdk ^3.2.0](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.2.0)
