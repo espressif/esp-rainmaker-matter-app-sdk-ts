@@ -125,6 +125,8 @@ const matterTransformErrorMessages = {
 const matterControlErrorMessages = {
   MISSING_MATTER_CONTROL_ADAPTER:
     "ESPRMMatterControlError: Matter control adapter not configured. Pass matterControlAdapter in ESPRMMatterBase.configure().",
+  MISSING_MATTER_NODE_ID:
+    "ESPRMMatterControlError: The node has no Matter node id yet.",
   MISSING_ATTRIBUTE_ID:
     "ESPRMMatterControlError: Cannot set value: param is missing matterAttributeId, matterCommandId, or writeAsCommand metadata.",
   MISSING_COMMAND_ID:

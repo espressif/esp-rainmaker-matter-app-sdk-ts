@@ -41,6 +41,11 @@ interface ESPRMMatterMetadataInterface {
         servers?: Record<string, { attributes?: string[] | null }>;
         clients?: Record<string, { attributes?: string[] | null }>;
       };
+      /**
+       * Endpoint DeviceTypeList — iOS writes an id array (`[269]`), Android a
+       * scalar. Preferred over the legacy node-level `deviceType`.
+       */
+      deviceType?: number | string | Array<number | string>;
     }
   >;
 
