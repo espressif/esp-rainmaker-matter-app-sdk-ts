@@ -4,7 +4,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type { ClusterParamResolver } from "../../../config/cluster.types";
+import type {
+  ClusterParamResolver,
+  XyColorComponent,
+} from "../../../config/cluster.types";
 import {
   type MatterClusterSide as MatterClusterSideType,
 } from "../../../utils/constants";
@@ -20,6 +23,12 @@ interface MatterDeviceParamFields {
   matterCommandId?: number;
   /** Snapshot from cluster registry at transform time; used by {@link ESPRMMatterDeviceParam.setValue}. */
   resolver?: ClusterParamResolver;
+  /**
+   * XY-compound color backing: the param has no attribute of its own — its
+   * value derives from the endpoint's (CurrentX, CurrentY) pair and writes
+   * invoke `MoveToColor`. `matterAttributeId`/`resolver` are unset.
+   */
+  xyColorComponent?: XyColorComponent;
 }
 
 /** Compiled or raw Matter cluster param produced during node transform. */

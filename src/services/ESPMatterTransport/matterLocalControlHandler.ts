@@ -44,6 +44,14 @@ async function matterLocalControlHandler(
     invokePayload,
   } = request;
 
+  // Fails here, not in the native module, which rejects a missing id.
+  if (!matterNodeId) {
+    throwMatterControlError(
+      MatterControlErrorCodes.MISSING_MATTER_NODE_ID,
+      operation
+    );
+  }
+
   let result: ESPMatterControlResult | ESPMatterAttributeReadResult;
 
   switch (operation) {

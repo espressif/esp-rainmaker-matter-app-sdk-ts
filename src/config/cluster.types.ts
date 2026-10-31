@@ -21,6 +21,9 @@ export interface ClusterParamResolver {
   ) => number | Record<string, unknown> | null;
 }
 
+/** Component of the XY color pair an XY-backed hue/saturation param renders. */
+export type XyColorComponent = "hue" | "saturation";
+
 /** Declarative param definition inside a cluster registry entry. */
 export interface ClusterParamDefinition {
   name: string;
@@ -38,6 +41,15 @@ export interface ClusterParamDefinition {
   writeAsCommand?: boolean;
   /** Matter command id for one-shot invoke params. */
   matterCommandId?: number;
+  /**
+   * Marks a Color Control hue/saturation param as XY-capable. When attribute
+   * gating would drop it (its HS `valueAttribute` is not advertised) but the
+   * endpoint advertises the CurrentX/CurrentY pair (0x3/0x4) without either HS
+   * attribute (0x0/0x1), the param compiles XY-backed instead: its value
+   * derives from the (CurrentX, CurrentY) pair and writes invoke `MoveToColor`
+   * — `resolver`/`matterCommandId` are bypassed on that backing.
+   */
+  xyColorComponent?: XyColorComponent;
 }
 
 /** Registry entry for a Matter cluster that compiles to UI params. */

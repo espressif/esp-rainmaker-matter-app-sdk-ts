@@ -13,8 +13,10 @@ import {
 import { getClusterRegistryEntry } from "../../../config/clusterRegistry";
 import type { ClusterParamDefinition } from "../../../config/cluster.types";
 import {
+  MATTER_ATTRIBUTE_GATED_CLUSTER_IDS,
   MatterClusterSide,
   MatterParamProperty,
+  MatterXyColorControl,
 } from "../../../utils/constants";
 import { clusterType } from "./MatterParamCommon";
 
@@ -95,10 +97,19 @@ export type CompiledClusterParam = ESPRMDeviceParamInterface &
  * Live attribute values are not read from cloud `params`; use {@link ESPRMMatterDeviceParam.getValue}
  * or Matter subscription after transform.
  * Unregistered clusters return an empty array so callers can fall back to raw mapping.
+ *
+ * For attribute-gated clusters ({@link MATTER_ATTRIBUTE_GATED_CLUSTER_IDS}),
+ * params whose `valueAttribute` the device does not advertise are dropped
+ * (with no attribute list we fail open). On an XY-only color
+ * endpoint (CurrentX/CurrentY advertised, neither HS attribute), params with
+ * `xyColorComponent` compile XY-backed instead of being dropped: no
+ * `matterAttributeId`/`resolver`, value from the pair, writes via `MoveToColor`.
  * @param clusterId - Matter cluster id.
  * @param clusterSide - Server or client cluster side.
  * @param endpointId - Matter endpoint id.
  * @param deviceName - RainMaker device name (endpoint hex id).
+ * @param advertisedAttributes - Attribute ids the device advertises for this
+ * cluster, when the metadata carried them.
  * @returns Compiled params when the cluster is registered; otherwise `[]`.
  */
 export function buildClusterParams(
@@ -106,13 +117,39 @@ export function buildClusterParams(
   clusterSide: MatterClusterSide,
   endpointId: number,
   deviceName: string,
+  advertisedAttributes?: number[],
 ): CompiledClusterParam[] {
   const registry = getClusterRegistryEntry(clusterId);
   if (!registry) {
     return [];
   }
 
-  return registry.params.map((paramDef) => {
+  const gatedAttributes =
+    MATTER_ATTRIBUTE_GATED_CLUSTER_IDS.includes(clusterId) &&
+    advertisedAttributes &&
+    advertisedAttributes.length > 0
+      ? advertisedAttributes
+      : undefined;
+  // XY-only color light: the (CurrentX, CurrentY) pair is advertised but
+  // neither HS attribute is, so `xyColorComponent` params compile XY-backed
+  // instead of being dropped. Mixed HS+XY firmwares keep the HS backing.
+  const xyColorFallback =
+    gatedAttributes !== undefined &&
+    gatedAttributes.includes(MatterXyColorControl.CURRENT_X_ATTRIBUTE) &&
+    gatedAttributes.includes(MatterXyColorControl.CURRENT_Y_ATTRIBUTE) &&
+    !gatedAttributes.includes(MatterXyColorControl.CURRENT_HUE_ATTRIBUTE) &&
+    !gatedAttributes.includes(
+      MatterXyColorControl.CURRENT_SATURATION_ATTRIBUTE,
+    );
+  const paramDefs = gatedAttributes
+    ? registry.params.filter(
+        (def) =>
+          gatedAttributes.includes(def.valueAttribute) ||
+          (xyColorFallback && def.xyColorComponent !== undefined),
+      )
+    : registry.params;
+
+  return paramDefs.map((paramDef) => {
     let options = paramDef.resolver.decodeOptions(undefined);
     if (options.length === 0) {
       options = registry.defaultOptions ?? [];
@@ -122,6 +159,7 @@ export function buildClusterParams(
     if (shouldDefaultToFirstOption(paramDef, value) && options.length > 0) {
       value = options[0].value;
     }
+    const xyBacked = xyColorFallback && paramDef.xyColorComponent !== undefined;
 
     return {
       clusterSide,
@@ -144,10 +182,13 @@ export function buildClusterParams(
       clusterId,
       endpointId,
       clusterType: clusterSide,
-      matterAttributeId: resolveMatterAttributeId(paramDef),
-      writeAsCommand: paramDef.writeAsCommand,
-      matterCommandId: paramDef.matterCommandId,
-      resolver: paramDef.resolver,
+      matterAttributeId: xyBacked
+        ? undefined
+        : resolveMatterAttributeId(paramDef),
+      writeAsCommand: xyBacked ? undefined : paramDef.writeAsCommand,
+      matterCommandId: xyBacked ? undefined : paramDef.matterCommandId,
+      resolver: xyBacked ? undefined : paramDef.resolver,
+      xyColorComponent: xyBacked ? paramDef.xyColorComponent : undefined,
     };
   });
 }

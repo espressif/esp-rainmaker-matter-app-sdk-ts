@@ -7,6 +7,7 @@
 import { ESPRMMatterDeviceParam } from "../../ESPRMMatterDeviceParam";
 import { ESPRMMatterNode } from "../../ESPRMMatterNode";
 import { executeMatterControl } from "../../services/ESPMatterTransport";
+import { readXyColorParam } from "../../services/ESPRMMatterHelpers/XyColorControl";
 import { MatterControlOperations } from "../../utils/constants";
 
 declare module "../../ESPRMMatterDeviceParam" {
@@ -23,6 +24,13 @@ ESPRMMatterDeviceParam.prototype.getValue = async function (): Promise<
 > {
   const node = this.nodeRef.deref() as ESPRMMatterNode;
   const matterNodeId = node.matterNodeId!;
+
+  // XY-backed color param: the value derives from the CurrentX/CurrentY pair;
+  // the pair read updates this param and its sibling component together.
+  if (this.xyColorComponent !== undefined) {
+    await readXyColorParam(this, node);
+    return this;
+  }
 
   const result = await executeMatterControl(node, {
     operation: MatterControlOperations.READ,
