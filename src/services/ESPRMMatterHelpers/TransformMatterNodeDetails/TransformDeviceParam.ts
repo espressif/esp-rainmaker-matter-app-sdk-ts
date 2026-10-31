@@ -48,7 +48,8 @@ function clustersToDeviceParams(
         clusterId,
         clusterSide,
         endpointId,
-        deviceName
+        deviceName,
+        attributeIds
       );
 
       if (compiledParams.length > 0) {

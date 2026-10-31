@@ -74,6 +74,8 @@ export const MatterFabricErrorCodes = {
 export const MatterControlErrorCodes = {
   /** Matter control adapter is not configured in ESPRMMatterBase.configure(). */
   MISSING_MATTER_CONTROL_ADAPTER: "MISSING_MATTER_CONTROL_ADAPTER",
+  /** The node has no Matter node id (from the cloud or discovery) yet. */
+  MISSING_MATTER_NODE_ID: "MISSING_MATTER_NODE_ID",
   /** Write requires matterAttributeId or equivalent param metadata. */
   MISSING_ATTRIBUTE_ID: "MISSING_ATTRIBUTE_ID",
   /** Invoke requires matterCommandId or a numeric command id from encodeValue. */
@@ -303,6 +305,35 @@ export const MatterParamProperty = {
 export const MatterClusterSide = {
   SERVER: "server",
   CLIENT: "client",
+} as const;
+
+/**
+ * Clusters whose compiled params are filtered by the attribute list the device
+ * advertises.
+ *
+ * ColorControl (0x300) is the one registry cluster whose params (Hue /
+ * Saturation / CCT) are FEATURE-gated on real hardware: an XY- or CCT-only
+ * light carries the cluster but not the Hue/Saturation attributes.
+ */
+export const MATTER_ATTRIBUTE_GATED_CLUSTER_IDS: readonly number[] = [0x300];
+
+/**
+ * Color Control (0x300) ids for the XY-compound color backing: a hue or
+ * saturation param on an XY-only light derives from the (CurrentX, CurrentY)
+ * pair and writes through MoveToColor — neither is a per-attribute mapping,
+ * so these live here rather than in the app registry.
+ */
+export const MatterXyColorControl = {
+  CLUSTER_ID: 0x300,
+  CURRENT_HUE_ATTRIBUTE: 0x0,
+  CURRENT_SATURATION_ATTRIBUTE: 0x1,
+  CURRENT_X_ATTRIBUTE: 0x3,
+  CURRENT_Y_ATTRIBUTE: 0x4,
+  MOVE_TO_COLOR_COMMAND_ID: 0x7,
+  /** Hue assumed when a saturation write lands before any state is known. */
+  DEFAULT_HUE_DEG: 0,
+  /** Saturation assumed when a hue write lands before any state is known. */
+  DEFAULT_SATURATION_PCT: 100,
 } as const;
 
 export type MatterClusterSide =
