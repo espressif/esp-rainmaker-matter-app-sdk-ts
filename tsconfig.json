@@ -5,16 +5,13 @@
     "strict": true,
     "esModuleInterop": true,
     "moduleResolution": "bundler",
+    "skipLibCheck": true,
     "noEmit": false,
     "noImplicitAny": true,
     "resolveJsonModule": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "rootDir": "src",
-    "baseUrl": ".",
-    "paths": {
-      "ESPRMMatterNode": ["src/ESPRMMatterNode.ts"]
-    }
+    "rootDir": "src"
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

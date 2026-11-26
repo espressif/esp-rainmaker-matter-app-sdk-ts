@@ -59,7 +59,7 @@ Before installing the `@espressif/rainmaker-matter-sdk` package, ensure you meet
 
 - **Node.js**: Version 22.0.0 or higher is recommended
 - **Package Manager**: Any one from npm, yarn, or pnpm installed
-- **ESP Rainmaker Base SDK**: [`@espressif/rainmaker-base-sdk`](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk) **^3.0.1** (required for Matter subscriptions via the base SDK subscription manager)
+- **ESP Rainmaker Base SDK**: [`@espressif/rainmaker-base-sdk`](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk) is a peer requirement. Each Matter SDK release notes the compatible base SDK version range in the [Changelog](CHANGELOG.md); the exact range is also declared in `package.json`.
 - **Native Matter adapters**: Platform implementations for commissioning, control, subscriptions, and optional local discovery (see [Adapter Reference](#adapter-reference))
 
 ## Installation
