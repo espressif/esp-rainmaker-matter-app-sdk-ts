@@ -6,6 +6,8 @@ export default {
   displayName: "@espressif/rainmaker-matter-sdk",
   testMatch: ["<rootDir>/__tests__/**/*.(spec|test).[jt]s?(x)"],
   setupFiles: ["<rootDir>/jest.setup.ts"],
+  maxWorkers: 2,
+  workerIdleMemoryLimit: "512MB",
   reporters: [
     "default",
     [

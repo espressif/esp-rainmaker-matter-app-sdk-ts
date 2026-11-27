@@ -29,53 +29,67 @@ async function verifyVersions() {
   const packageJson = JSON.parse(await readFile(packageJsonPath, "utf8"));
   const packageVersion = packageJson.version;
 
-  // Get tag version from environment variable
-  const tagVersion = process.env.CI_COMMIT_TAG;
+  // Get tag version from CI environment
+  const tagVersion = (process.env.CI_COMMIT_TAG || "").replace(/^v/, ""); // Remove 'v' prefix if present
 
+  console.log(
+    formatMessage(
+      "Checking package version against tag version...",
+      ANSI_CODES.BOLD_ITALIC
+    )
+  );
+
+  // Compare versions
   if (!tagVersion) {
-    console.error(
-      formatMessage(
-        "Error: CI_COMMIT_TAG environment variable is not set",
-        ANSI_CODES.BOLD_ITALIC
-      )
-    );
-    process.exit(1);
+    throw new Error("CI_COMMIT_TAG environment variable is not set");
   }
 
-  console.log(
-    formatMessage(`Package version: ${packageVersion}`, ANSI_CODES.BOLD_ITALIC)
-  );
-  console.log(
-    formatMessage(`Tag version: ${tagVersion}`, ANSI_CODES.BOLD_ITALIC)
-  );
-
-  // Remove 'v' prefix from tag if present for comparison
-  const normalizedTagVersion = tagVersion.startsWith("v")
-    ? tagVersion.slice(1)
-    : tagVersion;
-
-  if (packageVersion !== normalizedTagVersion) {
-    console.error(
+  if (packageVersion !== tagVersion) {
+    console.log(formatMessage("Version mismatch!", ANSI_CODES.BOLD_ITALIC));
+    console.log(
+      `${formatMessage("Package version:", ANSI_CODES.BOLD_ITALIC)} ${formatMessage(packageVersion, ANSI_CODES.BOLD_BLUE)}`
+    );
+    console.log(
+      `${formatMessage("Tag version:", ANSI_CODES.BOLD_ITALIC)} ${formatMessage(tagVersion, ANSI_CODES.BOLD_BLUE)}`
+    );
+    console.log(
       formatMessage(
-        `Error: Package version (${packageVersion}) does not match tag version (${normalizedTagVersion})`,
+        "Please ensure package.json version matches the tag version",
         ANSI_CODES.BOLD_ITALIC
       )
     );
-    process.exit(1);
+    throw new Error("Version mismatch detected");
   }
 
   console.log(
     formatMessage(
-      "✅ Package version matches tag version!",
+      "Version check passed! Proceeding with package publish...",
       ANSI_CODES.BOLD_ITALIC
     )
   );
 }
 
-// Execute the verification
-verifyVersions().catch((error) => {
+// Handle any unhandled promise rejections
+process.on("unhandledRejection", (error) => {
   console.error(
-    formatMessage(`Error: ${error.message}`, ANSI_CODES.BOLD_ITALIC)
+    formatMessage(
+      `Unhandled promise rejection: ${error.message}`,
+      ANSI_CODES.BOLD_ITALIC
+    )
   );
   process.exit(1);
 });
+
+// Execute the check using try-catch
+try {
+  await verifyVersions();
+  process.exit(0);
+} catch (error) {
+  console.error(
+    formatMessage(
+      `Error checking versions: ${error.message}`,
+      ANSI_CODES.BOLD_ITALIC
+    )
+  );
+  process.exit(1);
+}
