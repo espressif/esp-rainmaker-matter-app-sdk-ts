@@ -1,6 +1,6 @@
 {
   "name": "@espressif/rainmaker-matter-sdk",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "ESP RainMaker Matter SDK for TypeScript/JavaScript applications - enables Matter protocol support with fabric management, device commissioning, and certificate handling",
   "license": "Apache-2.0",
   "author": "Espressif Systems (Shanghai) CO LTD",
@@ -13,7 +13,38 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.cjs"
-    }
+    },
+    "./ESPRMFabric": {
+      "types": "./dist/types/ESPRMFabric.d.ts",
+      "import": "./dist/esm/ESPRMFabric.js",
+      "require": "./dist/cjs/ESPRMFabric.cjs"
+    },
+    "./ESPRMMatterBase": {
+      "types": "./dist/types/ESPRMMatterBase.d.ts",
+      "import": "./dist/esm/ESPRMMatterBase.js",
+      "require": "./dist/cjs/ESPRMMatterBase.cjs"
+    },
+    "./ESPRMMatterCommissioningRequest": {
+      "types": "./dist/types/ESPRMMatterCommissioningRequest.d.ts",
+      "import": "./dist/esm/ESPRMMatterCommissioningRequest.js",
+      "require": "./dist/cjs/ESPRMMatterCommissioningRequest.cjs"
+    },
+    "./ESPRMMatterDevice": {
+      "types": "./dist/types/ESPRMMatterDevice.d.ts",
+      "import": "./dist/esm/ESPRMMatterDevice.js",
+      "require": "./dist/cjs/ESPRMMatterDevice.cjs"
+    },
+    "./ESPRMMatterDeviceParam": {
+      "types": "./dist/types/ESPRMMatterDeviceParam.d.ts",
+      "import": "./dist/esm/ESPRMMatterDeviceParam.js",
+      "require": "./dist/cjs/ESPRMMatterDeviceParam.cjs"
+    },
+    "./ESPRMMatterNode": {
+      "types": "./dist/types/ESPRMMatterNode.d.ts",
+      "import": "./dist/esm/ESPRMMatterNode.js",
+      "require": "./dist/cjs/ESPRMMatterNode.cjs"
+    },
+    "./package.json": "./package.json"
   },
   "repository": {
     "type": "git",

@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.  
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and follows the [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
 
+## [v3.2.1]
+
+> Supports [@espressif/rainmaker-base-sdk ^3.2.0](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.2.0)
+
+### Added
+
+- **Package Exports**
+
+  - Added an `exports` map with ESM, CJS and type entry points for the root and the main classes.
+
 ## [v3.2.0]
 
 > Supports [@espressif/rainmaker-base-sdk ^3.2.0](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk/v/3.2.0)
