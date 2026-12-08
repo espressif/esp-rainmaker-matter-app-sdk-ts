@@ -41,7 +41,7 @@ interface ESPRMMatterEndpointInterface {
  * Extends basic node properties with Matter-specific data.
  */
 interface ESPRMMatterNodeInterface {
-  /** Rainmaker node ID (cloud identifier). */
+  /** RainMaker node ID (cloud identifier). */
   id: string;
 
   /** Matter Node ID (64-bit hex string, used for local control). */

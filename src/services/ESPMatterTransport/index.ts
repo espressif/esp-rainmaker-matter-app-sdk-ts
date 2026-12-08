@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// Matter control adapter interface (for native implementations)
+// Matter control adapter interface (for platform implementations)
 export {
   ESPMatterControlAdapterInterface,
   ESPMatterControlResult,

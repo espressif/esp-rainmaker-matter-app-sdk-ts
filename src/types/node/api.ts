@@ -8,7 +8,7 @@ import { ESPRMNodeConfigInterface } from "@espressif/rainmaker-base-sdk";
 
 /**
  * Interface representing Matter-specific metadata from the API response.
- * This is the structure inside `metadata.Matter` as returned by the Rainmaker API.
+ * This is the structure inside `metadata.Matter` as returned by the RainMaker API.
  *
  * ```json
  * {
@@ -42,8 +42,8 @@ interface ESPRMMatterMetadataInterface {
         clients?: Record<string, { attributes?: string[] | null }>;
       };
       /**
-       * Endpoint DeviceTypeList — iOS writes an id array (`[269]`), Android a
-       * scalar. Preferred over the legacy node-level `deviceType`.
+       * Endpoint DeviceTypeList. Client SDKs write either an id array (`[269]`)
+       * or a scalar. Preferred over the legacy node-level `deviceType`.
        */
       deviceType?: number | string | Array<number | string>;
     }
@@ -52,7 +52,7 @@ interface ESPRMMatterMetadataInterface {
   /** Group/Fabric ID. */
   group_id?: string;
 
-  /** Indicates if this is a Rainmaker node with Matter support. */
+  /** Indicates if this is a RainMaker node with Matter support. */
   isRainmaker?: boolean;
 
   /** Allow additional fields from API. */
@@ -64,10 +64,10 @@ interface ESPRMMatterMetadataInterface {
  * This is the raw API response shape used as input to `ESPRMMatterNode.fromMatterMetaData()`.
  *
  * The canonical path for Matter metadata is `metadata.Matter`, matching
- * Android/iOS SDKs and the Rainmaker backend API (`GET /user/nodes`).
+ * the other RainMaker client SDKs and the RainMaker backend API (`GET /user/nodes`).
  */
 interface ESPRMMatterNodeDataInterface {
-  /** Rainmaker node ID. */
+  /** RainMaker node ID. */
   id: string;
 
   /** Node ID alias. */
@@ -105,7 +105,7 @@ interface ESPRMMatterNodeDataInterface {
   };
 
   /**
-   * Rainmaker node config in base SDK shape (from {@link transformMatterNodeApiDetails}).
+   * RainMaker node config in base SDK shape (from {@link transformMatterNodeApiDetails}).
    * Built from `metadata.Matter` for Matter nodes only.
    */
   nodeConfig?: ESPRMNodeConfigInterface;

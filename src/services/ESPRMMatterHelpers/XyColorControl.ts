@@ -5,8 +5,7 @@
  */
 
 /**
- * XY-compound color backing for hue/saturation params on XY-only lights
- * (adapted to this SDK's inline-param model).
+ * XY-compound color backing for hue/saturation params on XY-only lights.
  *
  * A hue or saturation VALUE is a function of the (CurrentX, CurrentY) pair —
  * decoding a single attribute report is meaningless on its own — and a WRITE
@@ -32,9 +31,9 @@
  * Consumed by {@link ESPRMMatterDeviceParam.setValue} (`MoveToColor` invoke
  * from the edited component plus the sibling's current value) and
  * {@link ESPRMMatterDeviceParam.getValue} (pair read). Subscription-report
- * pairing stays with the consumer that routes reports — this SDK's
- * subscription channel is node-blind, so apps that re-route raw
- * `cluster_768_attr_3/4` frames pair them with {@link matterXyToHueSaturation}.
+ * pairing stays with the consumer that routes reports — the subscription
+ * channel emits `cluster_768_attr_3` / `cluster_768_attr_4` separately, so a
+ * consumer pairs them with {@link matterXyToHueSaturation}.
  */
 
 import type { ESPRMMatterNode } from "../../ESPRMMatterNode";
@@ -122,7 +121,7 @@ function xyColorParamsFor(
 
 /**
  * MoveToColor command fields (tags 0–4) in the Matter data-value dictionary
- * shape the native control bridge consumes (TLV encoding happens natively) —
+ * shape the platform control bridge consumes (TLV encoding happens in the adapter) —
  * the same wire convention app registry resolvers use for their invoke
  * payloads.
  */

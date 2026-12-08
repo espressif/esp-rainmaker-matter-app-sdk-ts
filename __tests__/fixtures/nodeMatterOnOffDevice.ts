@@ -5,9 +5,9 @@
  */
 
 /**
- * Fixture derived from node-matter OnOff device tree (2-1779347112689).
+ * Fixture derived from a Matter OnOff device tree.
  *
- * Matter tree → Rainmaker API shape:
+ * Matter tree → RainMaker API shape:
  * - endpoint#0 RootNode     → metadata.Matter.endpoints["0x0"]
  * - endpoint#1 OnOffLight  → metadata.Matter.endpoints["0x1"]
  * - cluster id (hex)        → clusters.servers["0xNN"]
@@ -15,7 +15,7 @@
  */
 const NODE_MATTER_ON_OFF_DEVICE_NODE_ID = "2-1779347112689";
 
-/** Rainmaker `node_details` entry (no `config` — pure Matter path). */
+/** RainMaker `node_details` entry (no `config` — pure Matter path). */
 const nodeMatterOnOffDeviceNodeDetails = {
   node_id: NODE_MATTER_ON_OFF_DEVICE_NODE_ID,
   node_type: "pure_matter",

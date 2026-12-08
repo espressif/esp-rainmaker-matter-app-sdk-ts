@@ -35,7 +35,7 @@ export function createRemoveAllCallbacksHandler(
     }
 
     // Case 2: no event provided -> remove everything.
-    // Stop discovery first to avoid dangling native listeners.
+    // Stop discovery first to avoid dangling platform listeners.
     if (!event) {
       context.stopDiscovery(user);
       if (typeof originalRemoveAllCallbacks === "function") {

@@ -26,7 +26,7 @@ declare module "@espressif/rainmaker-base-sdk/ESPRMUser" {
      * @param getGroupsRequestParams - Optional filters and pagination options
      * @param getGroupsRequestParams.fabricOnly - When true, returns only Matter fabric groups
      * @param getGroupsRequestParams.withFabricDetails - Include Matter fabric credentials
-     * @param getGroupsRequestParams.withNodeDetails - Include node details (Matter + Rainmaker)
+     * @param getGroupsRequestParams.withNodeDetails - Include node details (Matter + RainMaker)
      * @returns Paginated groups; Matter fabric groups are returned as {@link ESPRMFabric}
      */
     getGroups(

@@ -11,18 +11,18 @@ const ON_OFF_CLUSTERS = {
 };
 
 describe("[Unit Test]: Matter device `type` derivation", () => {
-  test("prefers the endpoint DeviceTypeList (iOS id-array shape)", () => {
+  test("prefers the endpoint DeviceTypeList (id-array shape)", () => {
     const devices = buildESPRMMatterNodeDevices({
       deviceName: "Light",
       endpoints: {
         "0x1": { ...ON_OFF_CLUSTERS, deviceType: [269, 17] },
       },
     });
-    // Decimal id — the shape `devices.config` control-panel routing matches.
+    // Decimal id forms the device type.
     expect(devices[0]?.type).toBe("matter:269");
   });
 
-  test("accepts a scalar endpoint deviceType (Android shape)", () => {
+  test("accepts a scalar endpoint deviceType (scalar shape)", () => {
     const devices = buildESPRMMatterNodeDevices({
       deviceName: "Light",
       endpoints: { "0x1": { ...ON_OFF_CLUSTERS, deviceType: 257 } },

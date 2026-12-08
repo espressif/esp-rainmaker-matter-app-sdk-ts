@@ -5,12 +5,12 @@
  */
 
 /**
- * Fixture from Rainmaker fabric API (`node_details`) — Matter Accessory.
+ * Fixture from RainMaker fabric API (`node_details`) — Matter Accessory.
  * All cluster `attributes` are null (metadata lists clusters only, no attribute ids).
  */
 const MATTER_ACCESSORY_NODE_ID = "UE47wrjdFfFDJnVsiqGkrv";
 
-/** Rainmaker `node_details` entry matching GET fabric/group nodes response. */
+/** RainMaker `node_details` entry matching GET fabric/group nodes response. */
 const matterAccessoryDeviceNodeDetails = {
   id: MATTER_ACCESSORY_NODE_ID,
   node_id: MATTER_ACCESSORY_NODE_ID,

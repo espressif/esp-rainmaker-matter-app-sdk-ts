@@ -46,7 +46,7 @@ describe("[Unit Test]: commandFieldsCodec", () => {
       expect(toTypedAttributeValue(false, "bool")).toEqual({ "0:Bool": false });
     });
 
-    test("wraps uint16 from attributeType (CLI write parity)", () => {
+    test("wraps uint16 from attributeType (typed write map)", () => {
       expect(toTypedAttributeValue(1, "uint16")).toEqual({ "0:U16": 1 });
     });
 

@@ -32,9 +32,9 @@ declare module "../../ESPRMFabric" {
     /**
      * Issues a Matter Node Operational Certificate (NoC) for this fabric using the configured adapter.
      * This method coordinates with the Matter commissioning adapter to:
-     * 1. Generate CSR using native secure storage (if CSR not provided)
-     * 2. Call the Matter SDK API to issue the NoC
-     * 3. Send the response data back to native platform
+     * 1. Generate CSR using the host platform's secure key storage (if CSR not provided)
+     * 2. Call the RainMaker API to issue the NoC
+     * 3. Send the response data back to the host platform
      *
      * @param request - The request containing CSR and optional metadata for the Matter node
      * @param request.csr - Base64-encoded CSR string (if empty, will be generated via adapter)
@@ -107,7 +107,7 @@ ESPRMFabric.prototype.issueNodeNoC = async function (
 /**
  * Utility function to create the request data for the issue node NoC API.
  * This function transforms the ESPRMIssueNodeNoCRequest parameters into the format expected
- * by the ESP Rainmaker API, including Matter-specific parameters and proper field mapping.
+ * by the ESP RainMaker API, including Matter-specific parameters and proper field mapping.
  * It handles all optional parameters and ensures they are only included when provided.
  *
  * @param request - The node NoC request parameters
@@ -146,7 +146,7 @@ function createRequestData(
 /**
  * Utility function to create the node NoC response data.
  * This function transforms the API response into the format expected
- * by the native platform, including Matter-specific parameters and proper field mapping.
+ * by the host platform, including Matter-specific parameters and proper field mapping.
  * It handles all optional parameters and ensures they are only included when provided.
  *
  * @param cloudResponse - The API response
