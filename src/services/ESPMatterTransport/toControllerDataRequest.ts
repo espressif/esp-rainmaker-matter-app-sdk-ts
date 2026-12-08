@@ -51,7 +51,7 @@ function resolveCommandFields(
 }
 
 /**
- * Builds the CLI-parity RainMaker cmd-resp `data` payload (no SDK `type` field).
+ * Builds the RainMaker cmd-resp `data` payload (no SDK `type` field).
  * Read uses `matter_node_id` + `attribute_paths`; write/invoke use `objects` + `request_payload`.
  */
 function toControllerDataRequest(

@@ -25,9 +25,10 @@ import {
 /**
  * Starts Matter device commissioning.
  *
- * Platform behaviour:
- * - Android: HeadlessJS tasks handle API calls; SDK provides progress updates only
- * - iOS: SDK makes API calls directly (issueNodeNoC, confirmMatterNodeCommissioning)
+ * Adapter behaviour:
+ * - Adapters that perform the cloud API calls themselves only receive progress updates from the SDK.
+ * - Adapters that delegate to the SDK emit NOC and confirmation request events, and the SDK
+ *   calls issueNodeNoC and confirmMatterNodeCommissioning on their behalf.
  */
 declare module "../../ESPRMFabric" {
   interface ESPRMFabric {
@@ -68,7 +69,7 @@ ESPRMFabric.prototype.startCommissioning = async function (
 
   const fabric = this;
 
-  // Event handler for iOS API calls (Android uses HeadlessJS instead)
+  // Event handler for adapters that delegate the cloud API calls to the SDK
   const handleMatterEvent = async (
     eventType: string,
     data: ESPRMNoCRequestEventData | ESPRMConfirmRequestEventData

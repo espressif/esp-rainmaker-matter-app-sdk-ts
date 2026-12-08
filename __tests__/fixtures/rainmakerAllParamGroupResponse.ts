@@ -165,7 +165,7 @@ const lightNodeDetails = {
   model: "esp32c3",
 };
 
-/** GET /user/node_group — Rainmaker group (`is_matter: false`) with sub_groups. */
+/** GET /user/node_group — RainMaker group (`is_matter: false`) with sub_groups. */
 const rainmakerAllParamGroupResponse = {
   groups: [
     {

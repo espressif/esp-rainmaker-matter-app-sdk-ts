@@ -26,13 +26,13 @@ interface MatterMappedServiceParam
 }
 
 /**
- * Maps Matter clusters to service parameters. Serives are functionalities that are not shown in the UI. For example timezone, localcontrol, ota
+ * Maps Matter clusters to service parameters. Services are functionalities that are not shown in the UI, for example timezone, local control and OTA.
  * @param clusters - The clusters to map.
  * @param clusterSide - The cluster side to map.
  * @param endpointId - The endpoint ID to map.
  * @param serviceName - The service name to map.
  *
- * @note - need to define in the cluster.config.ts file about which clusters to be built as service params.
+ * Which clusters are built as service params is decided by the app-supplied cluster registry.
  *
  * @returns The mapped service parameters.
  * @example

@@ -182,7 +182,7 @@ describeIntegration("[Unit Test]: ESPRMFabric - issueUserNoC()", () => {
 
       const testMetadata = {
         deviceType: "controller",
-        platform: "ios",
+        platform: "test-platform",
         version: "1.0.0",
       };
 

@@ -70,7 +70,7 @@ function logDebug(message: string, payload?: unknown): void {
 
 /**
  * Built-in matter_controller transport: create RainMaker cmd-resp, poll until
- * done, parse CLI-parity response_data (read_results / responses).
+ * done, parse response_data (read_results / responses).
  */
 async function matterControllerControlHandler(
   _node: ESPRMNode,

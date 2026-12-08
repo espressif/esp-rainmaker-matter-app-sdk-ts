@@ -17,7 +17,7 @@ import { registerClusterConfig } from "./config/clusterRegistry";
 import { MatterSubscriptionChannel, type ESPMatterAdapter as ESPMatterSubscriptionAdapter } from "./services/ESPMatterSubscriptionChannel";
 
 /**
- * Extended base class for configuring and managing the ESP Rainmaker Matter SDK.
+ * Extended base class for configuring and managing the ESP RainMaker Matter SDK.
  * This class extends the base ESPRMBase with Matter-specific adapter support,
  * following the same pattern as the base SDK for consistency and extensibility.
  */
@@ -25,7 +25,7 @@ export class ESPRMMatterBase extends ESPRMBase {
   /**
    * Matter commissioning adaptor for the SDK.
    * This adaptor handles Matter commissioning operations and provides
-   * the interface between the SDK and the native Matter implementation.
+   * the interface between the SDK and the platform Matter implementation.
    */
   static ESPMatterCommissioningAdaptor: ESPMatterCommissioningAdaptorInterface;
 

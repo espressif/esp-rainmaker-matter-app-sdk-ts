@@ -16,13 +16,13 @@ import { MatterSubscriptionChannelIds } from "../../utils/constants";
  * Platform implementations must provide this adapter to enable Matter local control.
  * 
  * The adapter handles the platform-specific Matter communication layer
- * (e.g., using @matter/main, react-native-matter, or platform-specific Matter SDKs).
+ * (e.g. a JavaScript Matter stack or a platform-specific Matter SDK).
  */
 export interface ESPMatterAdapter {
   /**
    * Subscribe to attribute updates from a Matter device.
    * 
-   * @param nodeId - The Rainmaker node ID
+   * @param nodeId - The RainMaker node ID
    * @param fabricId - The Matter fabric ID
    * @param callback - Function to call when attribute updates are received
    * @returns Promise that resolves when subscription is active
@@ -47,7 +47,7 @@ export interface ESPMatterAdapter {
   /**
    * Unsubscribe from attribute updates for a specific device.
    * 
-   * @param nodeId - The Rainmaker node ID
+   * @param nodeId - The RainMaker node ID
    * @param fabricId - The Matter fabric ID
    * @returns Promise that resolves when unsubscription is complete
    */
@@ -56,7 +56,7 @@ export interface ESPMatterAdapter {
   /**
    * Check if a device is currently reachable on the local network.
    * 
-   * @param nodeId - The Rainmaker node ID
+   * @param nodeId - The RainMaker node ID
    * @param fabricId - The Matter fabric ID
    * @returns Promise that resolves to true if device is reachable
    */
@@ -127,7 +127,7 @@ export type FabricIdResolver = (nodeId: string) => Promise<string>;
  * 
  * This channel:
  * - Supports nodes whose type is `pure_matter` / `rainmaker_matter` or that carry Matter metadata
- * - Delegates to a platform-specific {@link ESPMatterAdapter} for the native Matter layer
+ * - Delegates to a platform-specific {@link ESPMatterAdapter} for the platform Matter layer
  * - Transforms raw Matter attribute updates into the standard {@link ESPNodeUpdateData} format
  * 
  * @example
@@ -216,10 +216,8 @@ export class MatterSubscriptionChannel
    * RainMaker API `metadata.Matter` payload, or it has an explicit Matter
    * Node ID in metadata.
    *
-   * The cloud `node_type` field is not consulted on its own because non-Matter
-   * RainMaker nodes can carry stale `node_type` values that incorrectly claim
-   * a Matter channel and produce spurious `no matterNodeId for rmNodeId=…`
-   * warnings on every `subscribeToAllNodes` pass.
+   * The cloud `node_type` field is not consulted on its own because it can be
+   * set on nodes that have no Matter node ID for this channel to target.
    *
    * @param node - The node to check support for
    * @returns true if the node has actionable Matter capability
@@ -404,7 +402,7 @@ export class MatterSubscriptionChannel
   }
 
   /**
-   * Transform Matter attribute updates to Rainmaker parameter format.
+   * Transform Matter attribute updates to RainMaker parameter format.
    * 
    * Mapping:
    * - OnOff cluster (6), attr 0        -> Power (boolean)

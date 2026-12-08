@@ -110,10 +110,10 @@ function buildESPRMMatterNodeDevices(
       }
 
       const deviceName = formatHexId(endpointId);
-      // Endpoint DeviceTypeList first (iOS writes `deviceType: [269]` per
-      // endpoint, Android a scalar), then the legacy node-level field. The
-      // decimal id is what `devices.config` matches (`matter:269`); without
-      // any id the previous `String(undefined)` produced `matter:undefined`.
+      // Endpoint DeviceTypeList first (client SDKs write `deviceType` per
+      // endpoint as an id array `[269]` or a scalar), then the legacy node-level field. The
+      // decimal id forms the device type (`matter:269`); without an id the
+      // endpoint name is used instead.
       const deviceTypeId =
         resolveDeviceTypeId(endpointData?.deviceType) ??
         resolveDeviceTypeId(matterMeta.deviceType);

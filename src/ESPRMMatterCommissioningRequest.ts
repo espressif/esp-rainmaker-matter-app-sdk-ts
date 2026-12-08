@@ -35,9 +35,9 @@ export class ESPRMMatterCommissioningRequest
 
   /**
    * Creates a new ESPRMMatterCommissioningRequest instance.
-   * Initializes the commissioning request with the provided data from the ESP Rainmaker platform.
+   * Initializes the commissioning request with the provided data from the ESP RainMaker platform.
    *
-   * @param data - The commissioning request data from the ESP Rainmaker platform
+   * @param data - The commissioning request data from the ESP RainMaker platform
    * @param data.requestId - The unique request identifier for this commissioning request
    * @param data.groupId - The group ID (fabric ID) associated with this commissioning request
    * @param data.status - Current status of the commissioning request

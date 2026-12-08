@@ -20,7 +20,7 @@ declare module "@espressif/rainmaker-base-sdk/ESPRMUser" {
   interface ESPRMUser {
     /**
      * Fetches node details and returns {@link ESPRMMatterNode} for Matter nodes
-     * or {@link ESPRMNode} for Rainmaker nodes.
+     * or {@link ESPRMNode} for RainMaker nodes.
      */
     getNodeDetails(nodeId: string): Promise<ESPRMNode | ESPRMMatterNode>;
   }

@@ -11,14 +11,12 @@ import {
   ESPRMMatterValidationError,
   ESPRMMatterCommissioningError,
   ESPRMMatterFabricError,
-  // ESPRMMatterNode,
 } from "../src";
 
 describe("[Unit Test]: SDK Exports", () => {
   test("should export all required classes and interfaces", () => {
     expect(ESPRMFabric).toBeDefined();
     expect(ESPRMMatterCommissioningRequest).toBeDefined();
-    // expect(ESPRMMatterNode).toBeDefined();
     expect(ESPRMMatterBase).toBeDefined();
     expect(ESPRMMatterValidationError).toBeDefined();
     expect(ESPRMMatterCommissioningError).toBeDefined();

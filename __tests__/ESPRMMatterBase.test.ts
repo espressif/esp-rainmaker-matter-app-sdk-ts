@@ -286,7 +286,7 @@ describe("[Unit Test]: ESPRMMatterBase", () => {
     });
 
     test("should accept any string as vendor ID", () => {
-      // The SDK doesn't validate vendor ID format - it's up to the native adapter
+      // The SDK doesn't validate vendor ID format - it's up to the platform adapter
       const vendorIds = ["invalid", "123", "test-vendor"];
 
       vendorIds.forEach((vendorId) => {

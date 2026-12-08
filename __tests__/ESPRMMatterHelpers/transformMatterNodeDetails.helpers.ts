@@ -54,7 +54,7 @@ export function logTransformedMatterNode(
   };
 
   // eslint-disable-next-line no-console
-  console.log(`\n========== ${label} → Rainmaker nodeConfig ==========\n`);
+  console.log(`\n========== ${label} → RainMaker nodeConfig ==========\n`);
   // eslint-disable-next-line no-console
   console.log(JSON.stringify(nodeConfig, null, 2));
   // eslint-disable-next-line no-console

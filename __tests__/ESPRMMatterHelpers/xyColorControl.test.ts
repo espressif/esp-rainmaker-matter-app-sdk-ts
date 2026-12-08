@@ -164,7 +164,7 @@ describe("[Unit Test]: XY-compound color backing", () => {
       expect(hue.resolver).toBe(NOOP_RESOLVER);
     });
 
-    test("fails open with no attribute list (classic legacy behavior)", () => {
+    test("fails open with no attribute list (legacy behavior)", () => {
       const params = buildClusterParams(768, MatterClusterSide.SERVER, 1, "0x1");
       expect(params.map((p) => p.name)).toEqual(["Hue", "Saturation", "CCT"]);
       expect(params.every((p) => p.xyColorComponent === undefined)).toBe(true);

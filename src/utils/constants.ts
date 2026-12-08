@@ -104,8 +104,7 @@ export const MatterControlOperations = {
 } as const;
 
 /**
- * RainMaker custom command ids for Matter controller cmd-resp
- * (CLI `create_cmd_request` / Original REST APIs).
+ * RainMaker custom command ids for Matter controller cmd-resp.
  */
 export const MatterControllerCmdIds = {
   INVOKE: 4352,
@@ -115,7 +114,7 @@ export const MatterControllerCmdIds = {
 
 /** Defaults for matter_controller command-response create + poll. */
 export const MatterControllerCmdRespDefaults = {
-  /** Matches CLI `--timeout 60` examples. */
+  /** Default command-response timeout in seconds. */
   TIMEOUT_SECONDS: 60,
   /** Poll interval while status is requested / in_progress. */
   POLL_INTERVAL_MS: 500,
@@ -185,8 +184,8 @@ export const MatterStatusTypes = {
 
 /**
  * Enum representing Matter node types.
- * - `pure_matter`: A pure Matter device (not running Rainmaker firmware)
- * - `rainmaker_matter`: A Rainmaker device with Matter support
+ * - `pure_matter`: A pure Matter device (not running RainMaker firmware)
+ * - `rainmaker_matter`: A RainMaker device with Matter support
  */
 export enum ESPRMMatterNodeType {
   pureMatter = "pure_matter",
@@ -206,8 +205,8 @@ export const MatterNodeTypes = {
 } as const;
 
 /**
- * An object containing message types for postMessage communication with native platform.
- * These types help the native side differentiate between different kinds of messages
+ * An object containing message types for postMessage communication with the host platform.
+ * These types help the platform side differentiate between different kinds of messages
  * sent from the Matter SDK via the postMessage method.
  *
  * @enum {string}

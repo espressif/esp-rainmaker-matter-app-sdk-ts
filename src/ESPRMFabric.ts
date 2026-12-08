@@ -9,12 +9,12 @@ import { ESPRMFabricDetails, ESPRMFabricInterface } from "./types/fabric";
 
 /**
  * Represents a Fabric that extends the base ESPRMGroup with Fabric-specific capabilities.
- * This class provides the complete structure for Fabric-enabled device groups, including
- * fabric-specific details, node management, and Fabric protocol integration.
+ * This class provides the complete structure for Matter-enabled device groups, including
+ * fabric-specific details, node management, and Matter protocol integration.
  *
- * A Fabric is a secure network of Fabric devices that can communicate with each other
+ * A Fabric is a secure network of Matter devices that can communicate with each other
  * using the Matter protocol. This class encapsulates all the necessary information and
- * functionality for managing Fabric devices within a fabric.
+ * functionality for managing Matter devices within a fabric.
  *
  * @class ESPRMFabric
  * @extends ESPRMGroup
@@ -25,7 +25,7 @@ export class ESPRMFabric extends ESPRMGroup implements ESPRMFabricInterface {
   /**
    * Optional detailed configuration and security information for the Fabric.
    * Contains cryptographic materials, access control identifiers, and fabric-specific
-   * configuration required for Fabric device communication and management.
+   * configuration required for Matter device communication and management.
    *
    * This includes:
    * - Root Certificate Authority (CA) certificate
@@ -50,7 +50,7 @@ export class ESPRMFabric extends ESPRMGroup implements ESPRMFabricInterface {
    * @param config.isPrimaryUser - Boolean indicating if the current user is the primary user of this fabric
    * @param config.parentGroupId - Optional parent group ID if this is a subgroup
    * @param config.mutuallyExclusive - Boolean indicating if this group is mutually exclusive
-   * @param config.nodes - Optional array of Rainmaker node IDs in this group
+   * @param config.nodes - Optional array of RainMaker node IDs in this group
    * @param config.nodeDetails - Optional array of detailed node information
    * @param config.totalNodes - Total number of nodes in this fabric
    * @param config.subGroups - Optional array of subgroups within this fabric

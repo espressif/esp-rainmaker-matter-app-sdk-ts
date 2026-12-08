@@ -86,7 +86,7 @@ ESPRMFabric.prototype.issueUserNoC =
 /**
  * Utility function to create the request data for the issue user NoC API.
  * This function transforms the ESPRMIssueUserNoCRequest parameters into the format expected
- * by the ESP Rainmaker API, including Matter-specific parameters and proper field mapping.
+ * by the ESP RainMaker API, including Matter-specific parameters and proper field mapping.
  * It handles all optional parameters and ensures they are only included when provided.
  *
  * @param request - The issue user NoC request parameters

@@ -155,7 +155,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * True when `value` is already a CLI-parity typed attribute map
+ * True when `value` is already a typed attribute map
  * (e.g. `{ "0:U16": 1 }` / `{ "0:Bool": true }`).
  */
 function isWireReadyAttributeValue(
@@ -212,7 +212,7 @@ function resolveAttributeWireType(
 }
 
 /**
- * Wraps a scalar write value as CLI cmd-4353 typed map `{ "0:<Type>": value }`.
+ * Wraps a scalar write value as the cmd 4353 typed map `{ "0:<Type>": value }`.
  * Passes through null/undefined, already-typed maps, and values with no known type.
  */
 function toTypedAttributeValue(

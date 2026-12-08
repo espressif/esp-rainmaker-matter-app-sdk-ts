@@ -1,6 +1,6 @@
-# ESP Rainmaker Matter TypeScript SDK
+# ESP RainMaker Matter TypeScript SDK
 
-The `@espressif/rainmaker-matter-sdk` package provides a comprehensive SDK for integrating Matter protocol support with the ESP Rainmaker ecosystem. It enables seamless Matter device commissioning, fabric management, and certificate handling for mobile app developers.
+The `@espressif/rainmaker-matter-sdk` package provides a comprehensive SDK for integrating Matter protocol support with the ESP RainMaker ecosystem. It enables seamless Matter device commissioning, fabric management, and certificate handling for application developers.
 
 ## Table of Contents
 
@@ -28,7 +28,7 @@ The `@espressif/rainmaker-matter-sdk` package provides a comprehensive SDK for i
 
 ## Overview
 
-The `@espressif/rainmaker-matter-sdk` package extends the ESP Rainmaker ecosystem with full Matter protocol support. It provides a unified API for Matter fabric management, device commissioning, and certificate handling, enabling developers to build applications that seamlessly integrate both ESP Rainmaker cloud services and local Matter mesh networks.
+The `@espressif/rainmaker-matter-sdk` package extends the ESP RainMaker ecosystem with full Matter protocol support. It provides a unified API for Matter fabric management, device commissioning, and certificate handling, enabling developers to build applications that seamlessly integrate both ESP RainMaker cloud services and local Matter mesh networks.
 
 The SDK provides:
 
@@ -37,7 +37,7 @@ The SDK provides:
 - **Certificate Management:** Issue and manage Node Operational Certificates (NoCs) and user certificates
 - **Local Matter Control:** Read and write cluster attributes via a platform `matterControlAdapter`
 - **Real-Time Subscriptions:** Stream Matter attribute updates through the base SDK subscription manager
-- **Cross-Platform Compatibility:** Works with React Native and other cross-platform frameworks
+- **Cross-Platform Compatibility:** Framework-agnostic; platform specifics are supplied through adapters
 
 ## Key Features
 
@@ -59,8 +59,8 @@ Before installing the `@espressif/rainmaker-matter-sdk` package, ensure you meet
 
 - **Node.js**: Version 22.0.0 or higher is recommended
 - **Package Manager**: Any one from npm, yarn, or pnpm installed
-- **ESP Rainmaker Base SDK**: [`@espressif/rainmaker-base-sdk`](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk) is a peer requirement. Each Matter SDK release notes the compatible base SDK version range in the [Changelog](CHANGELOG.md); the exact range is also declared in `package.json`.
-- **Native Matter adapters**: Platform implementations for commissioning, control, subscriptions, and optional local discovery (see [Adapter Reference](#adapter-reference))
+- **ESP RainMaker Base SDK**: [`@espressif/rainmaker-base-sdk`](https://www.npmjs.com/package/@espressif/rainmaker-base-sdk) is installed automatically as a direct dependency of this package. Each Matter SDK release notes the compatible base SDK version range in the [Changelog](CHANGELOG.md); the exact range is declared in `package.json`.
+- **Platform Matter adapters**: Host platform implementations for commissioning, control, subscriptions, and optional local discovery (see [Adapter Reference](#adapter-reference))
 
 ## Installation
 
@@ -144,7 +144,7 @@ After installation, you can import and configure the SDK in your project as show
 
 ### Basic Configuration
 
-Begin by configuring the base ESP Rainmaker SDK, authenticating the user, and wiring in your native Matter adapters (commissioning is required; control and subscription adapters enable local device interaction):
+Begin by configuring the base ESP RainMaker SDK, authenticating the user, and wiring in your platform Matter adapters (commissioning is required; control and subscription adapters enable local device interaction):
 
 ```javascript
 import { ESPRMBase, ESPRMMatterBase } from "@espressif/rainmaker-matter-sdk";
@@ -376,7 +376,7 @@ Your `matterControlAdapter` must implement `read`, `write`, and optionally `invo
 
 ### Matter Attribute Subscriptions
 
-Real-time parameter updates use the base SDK `subscriptionManager` with the Matter channel registered by `initializeMatterSubscription()`. Provide a `matterSubscriptionAdapter` that bridges your native Matter controller (`subscribeToDevice`, `unsubscribeFromDevice`, etc.).
+Real-time parameter updates use the base SDK `subscriptionManager` with the Matter channel registered by `initializeMatterSubscription()`. Provide a `matterSubscriptionAdapter` that bridges your platform Matter controller (`subscribeToDevice`, `unsubscribeFromDevice`, etc.).
 
 ```javascript
 // After ESPRMMatterBase.configure({ matterSubscriptionAdapter, ... })
@@ -423,7 +423,7 @@ Event payloads and adapter contracts are documented under [`ESPRMMatterEventType
 
 ## Adapter Reference
 
-Platform apps implement native Matter bridges and pass them into `ESPRMMatterBase.configure()`. The published API reference lists each contract:
+Applications implement platform Matter bridges and pass them into `ESPRMMatterBase.configure()`. The published API reference lists each contract:
 
 | Adapter | Config key | Purpose | API reference |
 | --- | --- | --- | --- |

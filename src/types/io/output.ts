@@ -100,7 +100,7 @@ interface ESPRMConfirmRainMakerMatterNodeResponse
 
   /**
    * RainMaker node ID obtained from the device during commissioning.
-   * This ID is used for cloud-based device management and control through ESP Rainmaker.
+   * This ID is used for cloud-based device management and control through ESP RainMaker.
    */
   rainmakerNodeId: string;
 
@@ -146,7 +146,7 @@ interface ESPRMChallengeAuthResult {
 
   /**
    * RainMaker node ID obtained during the authentication process.
-   * This ID is used for cloud-based device management and control through ESP Rainmaker.
+   * This ID is used for cloud-based device management and control through ESP RainMaker.
    */
   rainmakerNodeId: string;
 

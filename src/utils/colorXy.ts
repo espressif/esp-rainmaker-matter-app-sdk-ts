@@ -5,10 +5,8 @@
  */
 
 /**
- * CIE 1931 xy ↔ UI hue/saturation conversion for Matter Color Control (0x300).
- *
- * XY-only color lights (FeatureMap XY|CT, no HS — e.g. the pure Matter light
- * example firmware) expose their color state as `CurrentX` / `CurrentY`
+ * XY-only color lights (FeatureMap XY|CT, no HS) expose their color state as
+ * `CurrentX` / `CurrentY`
  * (attrs 0x3/0x4) and accept color only through `MoveToColor` (cmd 0x7).
  * Registry-compiled color UIs are an HSV hue slider (0–360°) + saturation
  * slider (0–100%), so this module bridges the two spaces through sRGB / D65 —

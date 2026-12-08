@@ -14,7 +14,7 @@ import type { MatterDeviceParamFields } from "./services/ESPRMMatterHelpers/Tran
 
 /**
  * Matter cluster parameter — extends {@link ESPRMDeviceParam} with endpoint/cluster metadata.
- * Use for params mapped from Matter clusters (e.g. `server:0x6`), not Rainmaker `esp.param.*` types.
+ * Use for params mapped from Matter clusters (e.g. `server:0x6`), not RainMaker `esp.param.*` types.
  */
 export class ESPRMMatterDeviceParam
   extends ESPRMDeviceParam

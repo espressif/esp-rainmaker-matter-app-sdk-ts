@@ -35,7 +35,7 @@ interface ESPMatterDiscoveryParamsInterface {
 
 /**
  * Local discovery adapter contract used by Matter SDK for operational discovery.
- * Application code can bridge this interface to React Native/native discovery modules.
+ * Application code bridges this interface to the host platform's discovery module.
  */
 interface ESPMatterLocalDiscoveryAdapterInterface {
   /**
@@ -70,23 +70,23 @@ interface ESPMatterLocalDiscoveryAdapterInterface {
 }
 
 /**
- * Interface for CSR generation result from native platform.
- * This represents the payload returned by the native adapter's generateCSR method.
+ * Interface for CSR generation result from the host platform.
+ * This represents the payload returned by the commissioning adapter's generateCSR method.
  */
 interface ESPRMCSRGenerationResult {
   /** The generated Certificate Signing Request in base64 format */
   csr?: string;
   /** Request body containing CSR requests array */
   requestBody?: string;
-  /** Additional metadata from native platform */
+  /** Additional metadata from the host platform */
   metadata?: Record<string, any>;
   /** Status of the CSR generation operation */
   status?: string;
 }
 
 /**
- * Unified interface for NoC request event data from native platform.
- * The native adapter should normalize platform-specific formats to this standard structure.
+ * Unified interface for NoC request event data from the host platform.
+ * The commissioning adapter should normalize platform-specific formats to this standard structure.
  */
 interface ESPRMNoCRequestEventData {
   /** Event type identifier (always "NODE_NOC_REQUEST") */
@@ -105,8 +105,8 @@ interface ESPRMNoCRequestEventData {
 }
 
 /**
- * Unified interface for node confirmation request event data from native platform.
- * The native adapter should normalize platform-specific formats to this standard structure.
+ * Unified interface for node confirmation request event data from the host platform.
+ * The commissioning adapter should normalize platform-specific formats to this standard structure.
  */
 interface ESPRMConfirmRequestEventData {
   /** Event type identifier (always "CONFIRM_REQUEST") */
@@ -119,20 +119,20 @@ interface ESPRMConfirmRequestEventData {
     matterNodeId: string;
     /** Challenge response for authentication */
     challengeResponse: string;
-    /** Optional original challenge, if provided by native layer */
+    /** Optional original challenge, if provided by the host platform */
     challenge?: string;
     /** Device identifier (should match NOC request) */
     deviceId: string;
     /** Request ID from the commissioning process */
     requestId: string;
-    /** Optional metadata from native platform  */
+    /** Optional metadata from the host platform */
     metadata?: Record<string, any>;
   };
 }
 
 /**
  * Interface for postMessage payload.
- * This provides type safety for data sent from SDK to native platform.
+ * This provides type safety for data sent from the SDK to the host platform.
  */
 interface ESPRMNativeDataPayload {
   /** Type identifier for the data being sent (from MatterPostMessageTypes) */
@@ -206,19 +206,19 @@ interface ESPCommissioningResponse {
 /**
  * Interface for ESP Matter Commissioning Adaptor
  *
- * This interface defines the native platform methods for Matter commissioning operations.
- * The adaptor handles native operations and bidirectional communication between
- * the Matter SDK and native platform (Android/iOS).
+ * This interface defines the host platform methods for Matter commissioning operations.
+ * The adaptor handles platform operations and bidirectional communication between
+ * the Matter SDK and the host platform's Matter implementation.
  *
  * Communication pattern:
- * 1. generateCSR - Generate Certificate Signing Request using native secure storage
+ * 1. generateCSR - Generate Certificate Signing Request using the host platform's secure key storage
  * 2. startCommissioning - Start commissioning with event-based communication
- * 3. postMessage - Unified method to send typed data to native platform
+ * 3. postMessage - Unified method to send typed data to the host platform
  */
 interface ESPMatterCommissioningAdaptorInterface {
   /**
-   * Generate Certificate Signing Request using native secure storage
-   * This method coordinates with native platform (Android KeyStore / iOS Keychain)
+   * Generate Certificate Signing Request using the host platform's secure key storage
+   * This method coordinates with the host platform's secure key storage
    * to generate CSR for Matter certificates
    *
    * @param fabricInfo - Fabric information for CSR generation
@@ -232,13 +232,13 @@ interface ESPMatterCommissioningAdaptorInterface {
   ): Promise<ESPRMCSRGenerationResult>;
 
   /**
-   * Start Ecosystem device commissioning with event-based communication
-   * This method starts the native commissioning process and sets up event listeners
-   * for bidirectional communication between SDK and native platform
+   * Start Matter device commissioning with event-based communication
+   * This method starts the platform commissioning process and sets up event listeners
+   * for bidirectional communication between the SDK and the host platform
    *
    * @param onboardingPayload - Onboarding payload data
    * @param fabric - Prepared fabric object
-   * @param onEvent - Callback function to handle events from native (NODE_NOC_REQUEST, COMMISSIONING_CONFIRMATION_REQUEST, etc.)
+   * @param onEvent - Callback function to handle events from the host platform (NODE_NOC_REQUEST, COMMISSIONING_CONFIRMATION_REQUEST, etc.)
    * @returns Promise<() => void> - Cleanup function to remove event listeners
    */
   startEcosystemCommissioning(
@@ -251,14 +251,14 @@ interface ESPMatterCommissioningAdaptorInterface {
   ): Promise<() => void>;
 
   /**
-   * Send typed data to native platform
-   * This unified method routes different types of data to appropriate native methods
+   * Send typed data to the host platform
+   * This unified method routes different types of data to the appropriate platform methods
    * based on the data type (COMMISSIONING_CONFIRMATION_RESPONSE, ISSUE_NODE_NOC_RESPONSE, etc.)
    *
    * @param payload - Typed payload containing data type and data
-   * @param payload.type - Data type identifier for routing to correct native method
-   * @param payload.data - Actual data to send to native platform
-   * @returns Promise<any> - Native processing result
+   * @param payload.type - Data type identifier for routing to the correct platform method
+   * @param payload.data - Actual data to send to the host platform
+   * @returns Promise<any> - Host platform processing result
    */
   postMessage(payload: ESPRMNativeDataPayload): Promise<any>;
 }
@@ -309,7 +309,7 @@ interface ESPRMIssueNodeNoCRequest {
   metadata?: Record<string, any>;
 
   /**
-   * Optional device identifier supplied by the native layer for response enrichment.
+   * Optional device identifier supplied by the host platform for response enrichment.
    */
   deviceId?: string;
 }
@@ -468,7 +468,7 @@ interface MatterControllerAttributePath {
   attribute_id: string;
 }
 
-/** CLI-parity read `data` for cmd 4354 (`attribute_paths`, no `objects`). */
+/** Read `data` for cmd 4354 (`attribute_paths`, no `objects`). */
 interface MatterControllerReadData {
   matter_node_id: string;
   attribute_paths: MatterControllerAttributePath[];
@@ -491,7 +491,7 @@ type MatterControllerRequestPayload =
   | MatterControllerWriteRequestPayload
   | MatterControllerInvokeRequestPayload;
 
-/** CLI-parity write/invoke `data` for cmds 4353 / 4352. */
+/** Write/invoke `data` for cmds 4353 / 4352. */
 interface MatterControllerWriteInvokeData {
   objects: MatterControllerTargetObject[];
   request_payload: MatterControllerRequestPayload;
@@ -499,7 +499,7 @@ interface MatterControllerWriteInvokeData {
 
 /**
  * Wire `data` passed to RainMaker `createCmdRespRequest` for matter_controller.
- * Matches CLI Original REST payloads (no SDK `type` field).
+ * Matches the RainMaker command-response API payload (no SDK `type` field).
  */
 type MatterControllerDataRequest =
   | MatterControllerReadData
@@ -532,7 +532,7 @@ interface MatterControlRequest {
   invokePayload?: Record<string, unknown>;
   /**
    * Matter / RainMaker type hint for write encoding (e.g. `uint16`, `bool`).
-   * Used to build CLI-parity `{ "0:U16": n }` attribute_value maps.
+   * Used to build typed `{ "0:U16": n }` attribute_value maps.
    */
   attributeType?: string;
   transportMode: string;
@@ -550,13 +550,13 @@ type MatterTransportHandler = (
 ) => Promise<MatterControlResult>;
 
 /**
- * Configuration options for ESP Rainmaker Matter SDK.
+ * Configuration options for ESP RainMaker Matter SDK.
  * Extends the base SDK configuration with Matter-specific adapters.
  */
 interface ESPRMMatterBaseConfig extends ESPRMBaseConfig {
   /**
    * Matter commissioning adaptor for handling Matter commissioning operations.
-   * This adaptor provides the interface between the SDK and the native Matter
+   * This adaptor provides the interface between the SDK and the platform Matter
    * implementation in the application layer.
    */
   matterCommissioningAdaptor?: ESPMatterCommissioningAdaptorInterface;
@@ -606,7 +606,7 @@ interface ESPRMMatterBaseConfig extends ESPRMBaseConfig {
 
   /**
    * App-defined Matter cluster param registry.
-   * Supplied by the host app adaptor (e.g. `ESPRMMatterBase/cluster.config.ts`).
+   * Supplied by the host app adaptor.
    * The SDK uses this to compile Matter metadata into UI-ready device params.
    */
   clusterConfig?: ClusterConfigMap;

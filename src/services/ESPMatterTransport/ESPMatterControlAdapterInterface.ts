@@ -39,7 +39,7 @@ export interface ESPMatterSubscribeResult extends ESPMatterControlResult {
   unsubscribe?: () => void;
 }
 
-/** Native Matter control bridge — one controller per fabric. */
+/** Platform Matter control bridge — one controller per fabric. */
 export interface ESPMatterControlAdapterInterface {
   init?(config: ESPMatterInitConfig): Promise<ESPMatterControlResult>;
   shutdown?(): Promise<ESPMatterControlResult>;

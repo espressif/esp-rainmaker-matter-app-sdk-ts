@@ -28,13 +28,13 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - **Hybrid RainMaker + Matter Nodes**
 
-  - The cloud Matter node id is preserved on RainMaker nodes that also carry Matter metadata, so every phone can reach them on the local network.
+  - The cloud Matter node id is preserved on RainMaker nodes that also carry Matter metadata, so every client can reach them on the local network.
 
 ### Fixed
 
 - **Endpoint Device Type Resolution**
 
-  - Endpoint-level `DeviceTypeList` is resolved across iOS (id array) and Android (scalar) metadata shapes before falling back to the legacy node-level `deviceType`. Nodes without a parseable id no longer produce `matter:undefined` device types.
+  - Endpoint-level `DeviceTypeList` is resolved across both metadata shapes (id array and scalar) before falling back to the legacy node-level `deviceType`. Nodes without a parseable id no longer produce `matter:undefined` device types.
 
 - **Cross-Platform Build**
 
